@@ -271,6 +271,23 @@ def test_a_connected_local_run_is_the_app_a_providing_run_logs_in_as(
     assert {r.key for r in local.requirements or []} >= {"rekuest"}
 
 
+def test_a_client_run_logs_in_as_the_providing_run(
+    app: App[None], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Serving and scripting one app share one saved session instead of evicting each other's."""
+    pytest.importorskip("rekuest")
+    logged_in: list[Manifest] = []
+    monkeypatch.setattr(
+        "arkitekt.runtime.build_fakts",
+        lambda manifest, options: logged_in.append(manifest),
+    )
+
+    client = connect(app)
+    client._build_fakts(client._prepare())
+
+    assert logged_in[0].hash() == connect(app, provide=True)._prepare().manifest.hash()
+
+
 def test_a_local_run_of_an_app_without_clients_reaches_no_server(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -4,10 +4,17 @@ import os
 import time
 from pathlib import Path
 
+from fakts.models import Manifest
 from fakts.session import REFRESH_CHAIN_MAX_AGE, REFRESH_TOKEN_MAX_AGE
 
 from arkitekt.app import sessions
-from arkitekt.app.sessions import forget, list_sessions, read_session, session_path
+from arkitekt.app.sessions import (
+    forget,
+    list_sessions,
+    read_session,
+    relogin_reason,
+    session_path,
+)
 
 from .fakes import write_session
 
@@ -39,6 +46,21 @@ def test_a_session_is_for_the_manifest_it_was_approved_with() -> None:
     assert session is not None
     assert session.is_for("a" * 64)
     assert not session.is_for("b" * 64)
+
+
+def test_a_changed_declaration_says_what_changed() -> None:
+    saved = Manifest(identifier="my-app", version="0.1.0", scopes=["openid"])
+    write_session(
+        "my-app",
+        "0.1.0",
+        LAB,
+        manifest_hash=saved.hash(),
+        fields=saved.login_fields(),
+    )
+    widened = saved.model_copy(update={"scopes": ["openid", "read"]})
+
+    assert relogin_reason(saved, LAB) is None
+    assert relogin_reason(widened, LAB) == "scopes changed since the saved login"
 
 
 def test_a_session_keeps_its_tokens_to_itself() -> None:

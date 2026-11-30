@@ -20,7 +20,7 @@ from fakts.protocols import FaktsCache
 from pydantic import SecretStr
 
 from arkitekt.app.options import ConnectionOptions
-from arkitekt.app.sessions import session_path
+from arkitekt.app.sessions import relogin_reason, session_path
 from arkitekt.app.sources import (
     DISCOVER,
     Source,
@@ -56,7 +56,11 @@ def _build_cache(
     cache_file = _cache_path(manifest, url)
     ensure_private_dir(os.path.dirname(cache_file))
 
-    cache = FileCache(cache_file=cache_file, hash=manifest.hash() + url)
+    cache = FileCache(
+        cache_file=cache_file,
+        hash=manifest.hash() + url,
+        fields=manifest.login_fields(),
+    )
     return ReauthCache(cache=cache) if reauth else cache
 
 
@@ -113,8 +117,9 @@ def build_device_code_fakts(
         # its own interface never needs.
         from arkitekt.app.terminal import logged_in, login_prompt
 
+        reason = None if skip_cache else relogin_reason(manifest, url)
         device_code_hook, granted_hook = (
-            login_prompt(opened_browser=not headless),
+            login_prompt(opened_browser=not headless, reason=reason),
             logged_in,
         )
     else:

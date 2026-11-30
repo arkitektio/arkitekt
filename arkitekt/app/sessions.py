@@ -11,8 +11,8 @@ import time
 from dataclasses import dataclass
 from hashlib import sha256
 
-from fakts.cache.file import CacheFile
-from fakts.models import AuthFakt
+from fakts.cache.file import CacheFile, changed_login_fields
+from fakts.models import AuthFakt, Manifest
 from fakts.session import REFRESH_CHAIN_MAX_AGE, REFRESH_TOKEN_MAX_AGE
 from platformdirs import user_state_dir
 
@@ -111,6 +111,23 @@ def read_session(path: str) -> Session | None:
     )
 
 
+def relogin_reason(manifest: Manifest, url: str) -> str | None:
+    """Why a run sending ``manifest`` will not use the session saved for it; None if it will, or there is none."""
+    try:
+        with open(
+            session_path(manifest.identifier, manifest.version, url), encoding="utf-8"
+        ) as file:
+            cached = CacheFile.model_validate_json(file.read())
+    except (OSError, ValueError):
+        return None
+    if cached.hash == manifest.hash() + url:
+        return None
+    changed = changed_login_fields(cached.fields, manifest.login_fields())
+    if changed:
+        return f"{changed} changed since the saved login"
+    return "the saved login was made by an older arkitekt, or for another declaration of this app"
+
+
 def read_credentials(path: str) -> AuthFakt | None:
     """The credentials of the session at ``path``, for the one thing that needs
     them without a run: revoking them on logout. ``None`` if there is no session."""
@@ -157,5 +174,6 @@ __all__ = [
     "list_sessions",
     "read_credentials",
     "read_session",
+    "relogin_reason",
     "session_path",
 ]

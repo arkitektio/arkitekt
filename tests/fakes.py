@@ -217,6 +217,7 @@ def write_session(
     deployment: str = "Lab",
     manifest_hash: str = "0" * 64,
     revocation_endpoint: str | None = None,
+    fields: dict[str, Any] | None = None,
 ) -> str:
     """Save a session as a run would have, and return its path. Its tokens are
     recognisable, so a test can tell that none of them is ever shown."""
@@ -257,6 +258,7 @@ def write_session(
             },
             "created": "2026-10-01T10:00:00Z",
             "hash": manifest_hash + url,
+            "fields": fields,
         }
     )
     path = session_path(identifier, version, url)

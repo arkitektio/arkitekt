@@ -187,13 +187,16 @@ def show_qr(console: Console, link: str, opened_browser: bool) -> None:
         _qr(console, link)
 
 
-def login_prompt(opened_browser: bool = True) -> "DeviceCodeHook":
+def login_prompt(
+    opened_browser: bool = True, reason: str | None = None
+) -> "DeviceCodeHook":
     """The device-code hook that asks the user to approve the app.
 
     Args:
         opened_browser: Whether the approval page was opened for them. The hook
             is called after that happened and is not told, so whoever builds the
             authorizer says it here.
+        reason: Why a saved login is not used (:func:`arkitekt.app.sessions.relogin_reason`).
 
     Returns:
         The hook.
@@ -209,6 +212,8 @@ def login_prompt(opened_browser: bool = True) -> "DeviceCodeHook":
             if opened_browser
             else "open this link to approve the app",
         )
+        if reason:
+            console.print(f"  [dim]{escape(reason)}[/dim]", highlight=False)
         console.print(
             f"  [link={link}]{escape(link)}[/link]", highlight=False, soft_wrap=True
         )

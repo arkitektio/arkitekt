@@ -51,7 +51,13 @@ from arkitekt.app.app import App, Ctx
 from arkitekt.app.binding import build_client, build_provider
 from arkitekt.app.fakts import build_fakts, resolve_insecure_transport, resolve_url
 from arkitekt.app.options import ConnectionOptions
-from arkitekt.app.sessions import forget, read_credentials, read_session, session_path
+from arkitekt.app.sessions import (
+    forget,
+    read_credentials,
+    read_session,
+    relogin_reason,
+    session_path,
+)
 from arkitekt.app.snapshot import RunSnapshot
 from arkitekt.app.sources import DISCOVER, Source, resolve
 from arkitekt.device_id import resolve_device_id
@@ -259,7 +265,21 @@ class Runtime(KoiledModel, Generic[Ctx]):
                 }
             )
         # Through the module, so the fakts stays replaceable (tests patch it).
-        return build_fakts(snapshot.manifest, self.options)
+        return build_fakts(self._login_manifest(snapshot), self.options)
+
+    def _login_manifest(self, snapshot: RunSnapshot) -> "Manifest":
+        """The providing run's manifest, so a client-only run shares the saved session.
+
+        Only the login widens: the clients built are still the run's own.
+        """
+        if self.provider is not None or self.local is not None:
+            return snapshot.manifest
+        provider = _provider_for(self.app, required=False)
+        if provider is None:
+            return snapshot.manifest
+        return self.app.snapshot(
+            device_id=snapshot.manifest.device_id, provider=provider
+        ).manifest
 
     def _stays_offline(self, snapshot: RunSnapshot) -> bool:
         """Whether a local run reaches no server: asked to, or with nothing to reach.
@@ -1449,14 +1469,16 @@ async def arun(
         await runtime.arun(context=context)
 
 
-def _labelled_login_prompt(identifier: str, headless: bool) -> DeviceCodeHook:
+def _labelled_login_prompt(
+    identifier: str, headless: bool, reason: str | None = None
+) -> DeviceCodeHook:
     """The terminal login prompt, saying which app asks: several apps log in at once."""
     from rich.console import Console
     from rich.markup import escape
 
     from arkitekt.app.terminal import login_prompt
 
-    prompt = login_prompt(opened_browser=not headless)
+    prompt = login_prompt(opened_browser=not headless, reason=reason)
 
     async def hook(challenge: DeviceCodeChallenge) -> None:
         Console().print(
@@ -1659,7 +1681,12 @@ async def providing(
         identifier = app.identifier
         hook = device_code_hook
         if hook is None and len(apps) > 1:
-            hook = _labelled_login_prompt(identifier, headless)
+            reason = (
+                None
+                if skip_cache
+                else relogin_reason(run_manifest(app, device_id), resolve_url(url))
+            )
+            hook = _labelled_login_prompt(identifier, headless, reason)
         runtime = connect(
             app,
             provide=True,
