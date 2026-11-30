@@ -382,8 +382,8 @@ requires-dist = [
     { name = "click", specifier = ">=8.2.0" },
     { name = "elektro", marker = "extra == 'all'", specifier = ">=7" },
     { name = "elektro", marker = "extra == 'elektro'", specifier = ">=7" },
-    { name = "fakts", extras = ["crypto"], specifier = ">=6.5.0" },
-    { name = "fakts", extras = ["mesh"], marker = "(platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32') or (platform_machine == 'ARM64' and platform_python_implementation == 'CPython' and sys_platform == 'win32') or (platform_python_implementation == 'CPython' and sys_platform == 'darwin')", specifier = ">=6.5.0" },
+    { name = "fakts", extras = ["crypto"], specifier = ">=6.9.0" },
+    { name = "fakts", extras = ["mesh"], marker = "(platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32') or (platform_machine == 'ARM64' and platform_python_implementation == 'CPython' and sys_platform == 'win32') or (platform_python_implementation == 'CPython' and sys_platform == 'darwin')", specifier = ">=6.9.0" },
     { name = "fluss", marker = "extra == 'all'", specifier = ">=7" },
     { name = "fluss", marker = "extra == 'fluss'", specifier = ">=7" },
     { name = "kabinet", marker = "extra == 'all'", specifier = ">=10" },
@@ -1029,7 +1029,7 @@ wheels = [
 
 [[package]]
 name = "fakts"
-version = "6.5.0"
+version = "6.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1038,9 +1038,9 @@ dependencies = [
     { name = "koil" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/08/15/b365f872faa6103b1e53e676141d927abb0b905a2ea9d310181af585d4e9/fakts-6.5.0.tar.gz", hash = "sha256:3a4fc4e57a35ee2a629e7bfd8f318cabbf12564cf9cbe215ac412cde3d1f2121", size = 114125, upload-time = "2026-11-19T19:52:23.079Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/80/f8/cc0426986eae12b499b66aaec2b53e4c7f95d82dca5bdf5feb0183047d03/fakts-6.9.0.tar.gz", hash = "sha256:7dfce619dc10eb50f1c8e3b7a3cd78a9db1bcb1d177656947ceb619e9c953632", size = 118752, upload-time = "2026-11-30T12:58:06.81Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/55/ba/c83a10df582d5ffed1f67b73d36faec3802fb183a6bbeca8bc88454d1290/fakts-6.5.0-py3-none-any.whl", hash = "sha256:c59c356ceae8489a20782d27e3e8c583c5908e8f3129e2d4744943913b78cf5a", size = 120823, upload-time = "2026-11-19T19:52:21.86Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/40/44edaf555d4ca9bca78af5516ee8fa656ace6d389f3b62ff7fddd66b267b/fakts-6.9.0-py3-none-any.whl", hash = "sha256:3c74c7081fe8c39f9957a39c7073d854ed4c2a3f87471a901a9b3c80810a1751", size = 126015, upload-time = "2026-11-30T12:58:05.618Z" },
 ]
 
 [package.optional-dependencies]
