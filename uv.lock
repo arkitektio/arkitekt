@@ -423,7 +423,7 @@ dev = [
     { name = "kabinet", specifier = ">=10" },
     { name = "konstruktor", specifier = ">=0.44" },
     { name = "kraph", specifier = ">=8" },
-    { name = "lovekit", specifier = ">=7" },
+    { name = "lovekit", specifier = ">=7.1" },
     { name = "mikro", specifier = ">=15" },
     { name = "numpy", specifier = ">=2" },
     { name = "pytest", specifier = ">=9.0.3" },
@@ -1537,7 +1537,7 @@ wheels = [
 
 [[package]]
 name = "lovekit"
-version = "7.0.0"
+version = "7.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1549,9 +1549,9 @@ dependencies = [
     { name = "rath" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/18/df/54622a0af1d7b6a4f616e8b50ea46008160d001f858411a4f4e9e25a1511/lovekit-7.0.0.tar.gz", hash = "sha256:bc280513680101c7ab4460d2e2e1a6f61ad3e3e9b1cf3bb9158833838d700b43", size = 31508, upload-time = "2026-11-25T13:16:55.845Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d6/6b/293adfe583e26193534533346a502421d8527e62de8500272dcd0159e519/lovekit-7.1.0.tar.gz", hash = "sha256:57eda33c15bf4b740e4f9ae72f15771f001413094ffc8e5c89c5564b3bb0c2ab", size = 31679, upload-time = "2026-11-30T12:58:35.913Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/13/51/e2dbf4f6c7668373c3b5a8a59bf4515d32113173998524ac89cab884c52d/lovekit-7.0.0-py3-none-any.whl", hash = "sha256:040de69345db07be9a76cb43a7980933b178b5441004df1fec552c434c1cd587", size = 34751, upload-time = "2026-11-25T13:16:55.124Z" },
+    { url = "https://files.pythonhosted.org/packages/72/f3/de0a61bfd6f895112d473d70adc7219bde034f71ef81e52c4c14097d781e/lovekit-7.1.0-py3-none-any.whl", hash = "sha256:b224c9dc279ff0eedeeaa201b7064afb523b1abeee84a25f7475fee8f7fc6fa7", size = 34814, upload-time = "2026-11-30T12:58:34.73Z" },
 ]
 
 [[package]]

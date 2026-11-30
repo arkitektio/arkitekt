@@ -126,8 +126,8 @@ dev = [
     "alpaka>=4",
     "kraph>=8",
     "fluss>=7",
-    # 6 has data streams and `lovekit.watch`, which tests/mesh exchanges over a hub's mesh.
-    "lovekit>=7",
+    # 7.1 declares streams with its own inputs, as tests/mesh does over a hub's mesh.
+    "lovekit>=7.1",
     "unlok>=6",
     "elektro>=7",
 ]

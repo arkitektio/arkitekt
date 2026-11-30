@@ -29,7 +29,7 @@ pytest.importorskip("lovekit", reason="the service the apps exchange a stream th
 np = pytest.importorskip("numpy")
 
 from fakts.mesh import MeshOptions  # noqa: E402
-from lovekit import Axis, AxisType, DataStream  # noqa: E402
+from lovekit import AxisInput, AxisType, DataFormatInput, DataStreamInput  # noqa: E402
 from lovekit.api.schema import StreamKind  # noqa: E402
 from lovekit.lovekit import Lovekit  # noqa: E402
 
@@ -41,11 +41,13 @@ if TYPE_CHECKING:
     from arkitekt.runtime import Runtime
 
 
-SPECTRUM = DataStream(
-    "spectrum",
-    dtype="float16",
-    shape=(512,),
-    axes=[Axis("wavelength", AxisType.SPECTRUM)],
+SPECTRUM = DataStreamInput(
+    key="spectrum",
+    format=DataFormatInput(
+        dtype="float16",
+        shape=(512,),
+        axes=(AxisInput(name="wavelength", type=AxisType.SPECTRUM),),
+    ),
 )
 
 
@@ -88,13 +90,13 @@ async def test_two_apps_exchange_a_data_stream_over_the_mesh(
 
         async with spectrometer.publish([SPECTRUM]) as live:
             await live.wait_connected(timeout=120)
-            await live.data("spectrum").send(values)
+            await live[SPECTRUM].send(values)
 
             # The viewer knows the stream only from lovekit, as any other app would.
             [stream] = [
                 s for s in await viewer.alist_streams() if s.kind == StreamKind.DATA
             ]
-            assert stream.id == live.streams[0].id
+            assert stream.id == live.stream(SPECTRUM).id
 
             async with viewer.watch(stream) as frames:
                 # Nothing new is sent: a late viewer gets the last value, sent again.
