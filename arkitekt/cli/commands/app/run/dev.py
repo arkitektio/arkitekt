@@ -160,6 +160,19 @@ def files_of(modules: Iterable[str]) -> set[str]:
     return files
 
 
+def bsx_files_of(app: App[Any]) -> set[str]:
+    """The ``.bsx`` files the app's bloks are read from, as real paths: saving one reloads it."""
+    try:
+        registry = app.declaration(_provider_for(app, required=False))
+    except Exception:  # noqa: BLE001 - the app loaded; its blok files only widen the watch
+        return set()
+    return {
+        os.path.realpath(declaration.file)
+        for declaration in registry.registered_bloks.values()
+        if declaration.file
+    }
+
+
 def concerns(changes: Iterable[tuple[object, str]], files: set[str] | None) -> bool:
     """Whether a burst of changes touches the app.
 
@@ -344,20 +357,16 @@ async def run_dev(
         mine = project_modules(work_dir, baseline)
         return [*mine, *development_modules(work_dir, baseline)] if deep else mine
 
-    def tracked() -> set[str]:
-        return files_of(loaded()) | {os.path.realpath(target.file)}
+    def tracked(app: App[Any]) -> set[str]:
+        return files_of(loaded()) | {os.path.realpath(target.file)} | bsx_files_of(app)
 
     current_run: asyncio.Task[None] | None = None
     # The files the app that loaded last is made of; None while nothing loads.
     files: set[str] | None = None
     try:
-        current_run = _start(
-            console,
-            load_candidate(target, [], context, context_file, work_dir),
-            options,
-            work_dir,
-        )
-        files = tracked()
+        candidate = load_candidate(target, [], context, context_file, work_dir)
+        current_run = _start(console, candidate, options, work_dir)
+        files = tracked(candidate.app)
     except Exception as e:
         report_broken(console, e, target, work_dir)
         fail(
@@ -374,7 +383,8 @@ async def run_dev(
         async for changes in awatch(
             work_dir,
             *roots,
-            watch_filter=PythonFilter(),
+            # A blok may be written in a ``.bsx`` file the app reads.
+            watch_filter=PythonFilter(extra_extensions=(".bsx",)),
             debounce=BURST_MS,
             step=SETTLE_MS,
         ):
@@ -402,7 +412,7 @@ async def run_dev(
 
             await _stop(console, current_run)
             current_run = _start(console, candidate, options, work_dir)
-            files = tracked()
+            files = tracked(candidate.app)
     except asyncio.CancelledError:
         # Stopped (Ctrl+C). The app is stopped here, while a second Ctrl+C is
         # still asyncio's to take: leaving it to the closing loop makes the next
@@ -445,11 +455,11 @@ def dev(
 ) -> None:
     """Run the app for development, reloading it on save
 
-    A change to the app or to a module of this folder it imports reloads it: those
-    modules are imported anew and the App they declare then is run. Other files in
-    the folder are not its business. A change that does not
-    load is reported and the last working version keeps running. While it runs,
-    each task the app takes is shown with how it ended.
+    A change to the app, to a module of this folder it imports, or to a `.bsx` file
+    its bloks are read from reloads it: those modules are imported anew and the App
+    they declare then is run. Other files in the folder are not its business. A
+    change that does not load is reported and the last working version keeps
+    running. While it runs, each task the app takes is shown with how it ended.
     """
 
     console = get_console(ctx)

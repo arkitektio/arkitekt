@@ -553,3 +553,45 @@ def test_a_save_to_a_file_the_app_does_not_import_restarts_nothing(
 
     assert [app.identifier for app, _ in runs] == ["focused"]
     assert "devunrelated" not in out.getvalue()
+
+
+def test_a_save_to_a_bsx_file_the_app_reads_reloads_it(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runs = []
+
+    async def forever(run: RecordedRun) -> None:
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(
+        "arkitekt.runtime.connect", recording_connect(runs, during=forever)
+    )
+    panel = project / "panel.bsx"
+    panel.write_text('<Blok kind="agent" context="panel"><Text text="one" /></Blok>')
+    (project / "devbsx.py").write_text(
+        "from pathlib import Path\n"
+        "from arkitekt import App\n"
+        "app = App('bsx')\n"
+        f"app.blok('panel', Path({str(panel)!r}))\n"
+    )
+    target = parse_target("devbsx", str(project))
+    monkeypatch.setattr(
+        dev_module,
+        "awatch",
+        _watching(
+            lambda: panel.write_text(
+                '<Blok kind="agent" context="panel"><Text text="two" /></Blok>'
+            ),
+            changed=[panel],
+        ),
+    )
+
+    async def scenario() -> None:
+        await run_dev(Console(file=io.StringIO(), width=200), target, str(project))
+        await asyncio.sleep(0.01)
+        for task in asyncio.all_tasks() - {asyncio.current_task()}:
+            task.cancel()
+
+    asyncio.run(scenario())
+
+    assert [app.identifier for app, _ in runs] == ["bsx", "bsx"]
