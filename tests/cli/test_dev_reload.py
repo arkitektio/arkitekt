@@ -461,7 +461,7 @@ def test_dev_hands_the_explicit_flags_to_the_loop(
     assert result.exit_code == 0, result.output
     assert seen["target"].module == "app"
     assert seen["work_dir"] == str(app_dir)
-    assert seen["options"] == {"url": "http://u", "reauth": True}
+    assert seen["options"] == {"force": True, "url": "http://u", "reauth": True}
     assert seen["context"] is None
 
 
@@ -497,11 +497,13 @@ def test_dev_force_mesh_reaches_the_runner_as_the_mesh_it_stands_for(
         assert result.exit_code == 0, result.output
         return seen["options"]
 
-    assert run_dev() == {}, "unpassed, the mesh is the runtime's to decide"
-    assert run_dev("--force-mesh") == {"mesh": MeshOptions(force=True)}
+    assert run_dev() == {"force": True}, "unpassed, the mesh is the runtime's to decide"
+    assert run_dev("--no-force") == {"force": False}
+    assert run_dev("--force-mesh") == {"force": True, "mesh": MeshOptions(force=True)}
     monkeypatch.setenv("ARKITEKT_MESH_PROXY", "http://localhost:1055")
     assert run_dev("--force-mesh") == {
-        "mesh": MeshProxy(url="http://localhost:1055", force=True)
+        "force": True,
+        "mesh": MeshProxy(url="http://localhost:1055", force=True),
     }
 
 

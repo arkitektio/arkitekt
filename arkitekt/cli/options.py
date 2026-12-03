@@ -88,6 +88,18 @@ ForceOption = Annotated[
     ),
 ]
 
+#: ``run dev``'s ``--force``: on by default, the newest dev process is the one wanted.
+DevForceOption = Annotated[
+    bool,
+    typer.Option(
+        "--force/--no-force",
+        help="Take over when another instance of this app is already connected, e.g. one "
+        "left behind by Ctrl+C (on by default in dev)",
+        envvar="ARKITEKT_FORCE",
+        rich_help_panel=AGENT_PANEL,
+    ),
+]
+
 #: Run without an interactive UI. Callers default this to ``False``.
 HeadlessOption = Annotated[
     bool,
