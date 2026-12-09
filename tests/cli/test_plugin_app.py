@@ -362,3 +362,17 @@ def test_stage_takes_the_only_flavour_or_the_one_named(
     assert "Staging build id-gpu (gpu)" in result.output
     assert "None" not in result.output
     assert run.called
+
+
+def test_stage_without_a_terminal_runs_docker_without_a_tty(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "arkitekt.cli.commands.plugin.io.get_builds",
+        lambda *a, **k: _builds("vanilla"),
+    )
+    with patch("arkitekt.cli.commands.plugin.stage.subprocess.run") as run:
+        CliRunner().invoke(cli_app, ["--work-dir", str(tmp_path), "plugin", "stage"])
+
+    command = run.call_args.args[0].split()
+    assert command[:5] == ["docker", "run", "-i", "--net", "host"]

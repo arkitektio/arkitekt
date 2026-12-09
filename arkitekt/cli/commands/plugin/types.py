@@ -158,16 +158,24 @@ class Build(BaseModel):
         default_factory=lambda: ["arkitekt", "run", "prod", "--headless"]
     )
 
-    def build_docker_command(self) -> list[str]:
+    def build_docker_command(self, tty: bool = True) -> list[str]:
         """Builds the docker command for this build.
 
         Mirrors the deployer's selector mapping: a cuda selector requests the
         GPUs; every other kind constrains placement, not the run command.
         (These used to call a ``selector.build_docker_params()`` that never
         existed, so any flavour with a selector raised AttributeError.)
+        Without ``tty`` the TTY flag is dropped: docker refuses one when stdin
+        is not a terminal (scripts, CI).
         """
 
         base_command = list(self.base_docker_command)
+        if not tty:
+            base_command = [
+                "-i" if arg in ("-it", "-ti") else arg
+                for arg in base_command
+                if arg not in ("-t", "--tty")
+            ]
 
         if any(selector.kind == "cuda" for selector in self.selectors):
             base_command = base_command + ["--gpus", "all"]

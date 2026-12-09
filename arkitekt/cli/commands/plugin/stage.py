@@ -1,4 +1,5 @@
 import subprocess
+import sys
 from typing import Annotated
 
 import typer
@@ -60,9 +61,9 @@ def stage(
             )
         build_model = matching[-1]
 
-    command = build_model.build_docker_command() + build_model.build_arkitekt_command(
-        url
-    )
+    command = build_model.build_docker_command(
+        tty=sys.stdin.isatty()
+    ) + build_model.build_arkitekt_command(url)
 
     step(
         console,
