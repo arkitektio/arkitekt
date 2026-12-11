@@ -272,12 +272,22 @@ The shapes are the SVG elements, capitalised, with camelCase props: `Path`, `Cir
 | `muted` | the muted text colour |
 | `brand` / `brand-strong` / `brand-soft` | the viewer's brand hue: plain, with more contrast, faint |
 | `surface` | the card behind the logo |
-| `success` / `warning` / `info` | the status roles |
+| `success` / `warning` / `info` (+ `-soft`) | the status roles |
+| `spectrum-<band>` (+ `-soft`) | fixed hues: violet, blue, cyan, green, yellow, orange, red |
 | `none` | nothing |
 
 `fill`, `stroke` and a gradient `Stop`'s `stopColor` take a pen or a `url(#id)`. The pens
 are the viewer's: they follow their brand, a scene's tint and dark mode, so the actions of
 every app look like one set.
+
+A pen may carry a tint: `fillTint`, `strokeTint` or `stopTint`, one literal colour
+(`#e63946`, `rgb()`, `hsl()`, `oklch()`). It is drawn over the pen while the viewer shows logo
+colours, and the pen is what remains when they turn them off. A tint without its pen is
+refused. `from_svg` keeps an SVG's colours as tints (`tints=False` drops them).
+
+```xml
+<Path d="..." fill="brand" fillTint="#e63946" />
+```
 
 The app's logo is `<Blok kind="agent" context="logo">`. An action's logo is
 `<Blok kind="action" context="logo">`, declared with `app.blok` and named by the action
