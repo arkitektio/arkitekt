@@ -96,6 +96,7 @@ def app_declaration(
     return AppDeclaration(
         manifest=manifest,
         requirements=list(run.manifest.requirements or ()),
+        settings=list(run.manifest.settings),
         implementations=list(agent.implementations or ()),
         states=list(agent.states or ()),
         locks=list(agent.locks or ()),

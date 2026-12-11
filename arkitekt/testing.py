@@ -59,7 +59,7 @@ Nothing here is loaded unless a project asks for it, and nothing is autouse.
 
 import os
 import sys
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Generic, cast, get_type_hints
@@ -160,6 +160,7 @@ def local_app(
     app: App[Ctx],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: Ctx | None = None,
 ) -> Runtime[Ctx]:
     """A run of ``app`` that reaches no server, to call its actions in.
@@ -169,6 +170,8 @@ def local_app(
 
     Args:
         app: The app under test.
+        settings: Values for the app's settings, for a run that logs in nowhere; a
+            run that logs in takes them from Lok and refuses these.
         clients: What the app's actions are handed instead of the clients a run
             would build, matched by class, and entered and left with the run. A
             client not handed in is built against an address that does not exist:
@@ -180,7 +183,9 @@ def local_app(
         :meth:`~arkitekt.runtime.Runtime.call_local` (``acall_local``,
         ``aiterate_local``).
     """
-    return connect_local(app, clients=clients, context=context, offline=True)
+    return connect_local(
+        app, clients=clients, settings=settings, context=context, offline=True
+    )
 
 
 @contextmanager

@@ -32,6 +32,7 @@ from typing import (
 from arkitekt_spec.declare.agents.connection import ConnectionState
 from arkitekt_spec.declare.agents.types import RunAware
 from arkitekt_spec.declare.client import ClientDeclaration
+from arkitekt_spec.declare.settings import apply_settings
 from arkitekt_spec.declare.provider import Provider
 from fakts import Fakts, oauth2
 from fakts.grants.remote.authorizers.device_code import (
@@ -108,6 +109,10 @@ class LocalRun(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
 
 
+class MissingSettingsError(RuntimeError):
+    """A required setting has no value for this run."""
+
+
 class Runtime(KoiledModel, Generic[Ctx]):
     """One run of an app: its fakts, clients and registry snapshot.
 
@@ -135,6 +140,9 @@ class Runtime(KoiledModel, Generic[Ctx]):
         clients: The run's clients, by name. Empty until entered.
         handed: Clients the run was handed (``clients=[...]``), used instead of
             building the client of their class. The run enters and leaves them.
+        settings: Each declared setting's value, by key (None: optional and unset).
+            From Lok in a run that logs in, else from ``handed_settings``. Set when entered.
+        handed_settings: The values a run that logs in nowhere was handed (``settings={...}``).
         agent: The agent providing the app's offerings, built from ``provider``
             when entered. ``None`` for a run that provides nothing.
         provider: What this run builds its agent from: ``None`` for
@@ -149,6 +157,8 @@ class Runtime(KoiledModel, Generic[Ctx]):
     fakts: Fakts | None = None
     clients: dict[str, Any] = Field(default_factory=dict)
     handed: list[Any] = Field(default_factory=list, exclude=True)
+    settings: dict[str, str | None] = Field(default_factory=dict, exclude=True)
+    handed_settings: dict[str, str] = Field(default_factory=dict, exclude=True)
     # ``Any``: an agent is an ``AgentLifecycle``, a Protocol with a data member,
     # which pydantic cannot validate against.
     agent: Any | None = None
@@ -230,7 +240,65 @@ class Runtime(KoiledModel, Generic[Ctx]):
             device_id = resolve_device_id(self.options.device_id)
             snapshot = self.app.snapshot(device_id=device_id, provider=self.provider)
         self._check_handed(snapshot)
+        self._check_handed_settings(snapshot)
         return snapshot
+
+    def _check_handed_settings(self, snapshot: RunSnapshot) -> None:
+        if not self.handed_settings:
+            return
+        declared = {setting.key for setting in snapshot.manifest.settings}
+        unknown = sorted(set(self.handed_settings) - declared)
+        if unknown:
+            raise ValueError(
+                f"This run was handed settings the app does not declare: {', '.join(unknown)}."
+            )
+        if self._logs_in(snapshot):
+            lacking = self._settings_from_lok(snapshot)
+            raise ValueError(
+                f"settings= covers none of {', '.join(lacking)}, so this run would log in for them"
+                if lacking
+                else "This run logs in (for its clients), and a run that logs in takes its "
+                "settings from Lok: settings= is for a run that logs in nowhere."
+            )
+
+    def _settings_from_lok(self, snapshot: RunSnapshot) -> list[str]:
+        """The required settings with no default that this run was not handed."""
+        return [
+            setting.key
+            for setting in snapshot.manifest.settings
+            if not setting.optional
+            and setting.default is None
+            and setting.key not in self.handed_settings
+        ]
+
+    def _logs_in(self, snapshot: RunSnapshot) -> bool:
+        """Whether this run's fakts is a real login (an offline local run's is not)."""
+        if self.local is not None and self._stays_offline(snapshot):
+            return False
+        return self._needs_fakts(snapshot)
+
+    async def _resolve_settings(self, snapshot: RunSnapshot) -> dict[str, str | None]:
+        """Each declared setting's value: from Lok when the run logs in, else as handed."""
+        declared = snapshot.manifest.settings
+        if not declared:
+            return {}
+        logs_in = self._logs_in(snapshot)
+        if logs_in:
+            assert self.fakts is not None
+            values = (await self.fakts.aget_settings()).values
+        else:
+            values = self.handed_settings
+        resolved, missing = apply_settings(declared, values)
+        if missing:
+            raise MissingSettingsError(
+                f"This app needs {', '.join(missing)}, which "
+                + (
+                    "have no value for you in Lok: set them there, or ask an admin for access."
+                    if logs_in
+                    else "this run was not handed: pass settings={...}."
+                )
+            )
+        return resolved
 
     def _check_handed(self, snapshot: RunSnapshot) -> None:
         for given in self.handed:
@@ -292,7 +360,7 @@ class Runtime(KoiledModel, Generic[Ctx]):
         if self.local.offline:
             return True
         own = self.app.declaration().clients
-        return not any(
+        return not self._settings_from_lok(snapshot) and not any(
             client.needs_fakts and self._handed_for(client) is None
             for name, client in snapshot.clients.items()
             if name in own
@@ -308,6 +376,7 @@ class Runtime(KoiledModel, Generic[Ctx]):
             client.needs_fakts and self._handed_for(client) is None
             for client in snapshot.clients.values()
         )
+        built = built or bool(self._settings_from_lok(snapshot))
         if self.local is not None:
             return built
         return built or (self.provider is not None and self.provider.needs_fakts)
@@ -415,6 +484,7 @@ class Runtime(KoiledModel, Generic[Ctx]):
                 self.fakts = self._build_fakts(snapshot)
                 await self.fakts.__aenter__()
                 self._entered.append(self.fakts)
+            self.settings = await self._resolve_settings(snapshot)
             self.clients = await self._build_clients(snapshot, self.fakts)
             self.agent = await self._build_agent(snapshot, self.fakts)
             for client in self.clients.values():
@@ -708,6 +778,7 @@ def connect_local(
     app: App[Ctx],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: Ctx | None = None,
     offline: bool = True,
     url: str | Source = DISCOVER,
@@ -735,6 +806,8 @@ def connect_local(
 
     Args:
         app: The app to run.
+        settings: Values for the app's settings, for a run that logs in nowhere; a
+            run that logs in takes them from Lok and refuses these.
         clients: Clients to use instead of building them, matched by class: a
             ``Mikro`` here is what an action taking ``mikro: Mikro`` is handed. The
             run enters and leaves them, so they must not be entered already.
@@ -749,6 +822,7 @@ def connect_local(
     return Runtime(
         app=app,
         handed=list(clients),
+        handed_settings=dict(settings or {}),
         options=ConnectionOptions(
             url=url,
             token=token,
@@ -835,6 +909,7 @@ def connect(
     /,
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     provide: bool = False,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -1009,6 +1084,7 @@ def connect(
     /,
     *more: type,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     provide: bool = False,
     identifier: str | None = None,
     version: str = "0.0.1",
@@ -1052,6 +1128,8 @@ def connect(
     Args:
         target: The app, or the first client class of a script.
         more: More client classes of a script.
+        settings: Values for the app's settings, for a run that logs in nowhere; a
+            run that logs in takes them from Lok and refuses these.
         clients: Clients to use instead of building them, matched by class: the
             run enters and leaves them. Their requirements stay in the manifest.
         identifier: A script app's identifier. Defaults to the calling file's name.
@@ -1139,6 +1217,7 @@ def connect(
     return Runtime(
         app=app,
         handed=list(clients),
+        handed_settings=dict(settings or {}),
         options=ConnectionOptions(
             url=url,
             token=token,
@@ -1165,6 +1244,7 @@ def run(
     app: App[None],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: None = None,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -1187,6 +1267,7 @@ def run(
     app: App[Ctx],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: Ctx,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -1210,6 +1291,7 @@ def run(
     app: App[Any],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: object = None,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -1238,6 +1320,8 @@ def run(
 
     Args:
         app: The app to provide.
+        settings: Values for the app's settings, for a run that logs in nowhere; a
+            run that logs in takes them from Lok and refuses these.
         clients: Clients to use instead of building them, matched by class: the
             run enters and leaves them. Their requirements stay in the manifest.
         context: The app context: an instance of the class the app declared
@@ -1298,6 +1382,7 @@ def run(
         app,
         provide=True,
         clients=clients,
+        settings=settings,
         url=url,
         token=token,
         mandate_key=mandate_key,
@@ -1325,6 +1410,7 @@ async def arun(
     app: App[None],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: None = None,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -1347,6 +1433,7 @@ async def arun(
     app: App[Ctx],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: Ctx,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -1370,6 +1457,7 @@ async def arun(
     app: App[Any],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: object = None,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -1391,6 +1479,8 @@ async def arun(
 
     Args:
         app: The app to provide.
+        settings: Values for the app's settings, for a run that logs in nowhere; a
+            run that logs in takes them from Lok and refuses these.
         clients: Clients to use instead of building them, matched by class: the
             run enters and leaves them. Their requirements stay in the manifest.
         context: The app context, as for :func:`run`.
@@ -1449,6 +1539,7 @@ async def arun(
         app,
         provide=True,
         clients=clients,
+        settings=settings,
         url=url,
         token=token,
         mandate_key=mandate_key,
@@ -1980,11 +2071,13 @@ class DetachedRun(Generic[Ctx]):
         context: Ctx | None,
         options: ConnectionOptions,
         clients: Sequence[Any] = (),
+        settings: Mapping[str, str] | None = None,
     ) -> None:
         self.app = app
         self._context = context
         self._options = options
         self._clients = list(clients)
+        self._settings = dict(settings or {})
         self._state = ConnectionState.STOPPED
         self._error: BaseException | None = None
         self._thread: threading.Thread | None = None
@@ -2031,6 +2124,7 @@ class DetachedRun(Generic[Ctx]):
             runtime = Runtime(
                 app=self.app,
                 handed=list(self._clients),
+                handed_settings=dict(self._settings),
                 options=self._options.model_copy(
                     update={
                         "device_code_hook": self._on_device_code,
@@ -2130,6 +2224,7 @@ def run_detached(
     app: App[None],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: None = None,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -2152,6 +2247,7 @@ def run_detached(
     app: App[Ctx],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: Ctx,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -2175,6 +2271,7 @@ def run_detached(
     app: App[Any],
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: object = None,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -2218,6 +2315,8 @@ def run_detached(
 
     Args:
         app: The app to provide.
+        settings: Values for the app's settings, for a run that logs in nowhere; a
+            run that logs in takes them from Lok and refuses these.
         clients: Clients to use instead of building them, matched by class: the
             run enters and leaves them. Their requirements stay in the manifest.
         context: The app context, as for :func:`run`.
@@ -2258,6 +2357,7 @@ def run_detached(
             alias_policy=alias_policy,
         ),
         clients,
+        settings,
     )
     running.start()
     return running

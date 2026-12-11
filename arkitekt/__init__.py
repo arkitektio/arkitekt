@@ -152,6 +152,7 @@ from arkitekt_spec.declare.task import (
 )
 from arkitekt_spec.declare.widgets import withEffect, withValidator
 from arkitekt_spec.declare.wiring import Require
+from arkitekt_spec.manifest import Setting
 from fakts.grants.remote.authorizers.device_code import DeviceCodeChallenge
 from fakts.mesh import MeshOptions, MeshProxy
 
@@ -162,6 +163,7 @@ from .connected import Connected
 from .inspect import inspect
 from .runtime import (
     DetachedRun,
+    MissingSettingsError,
     RunningApps,
     Runtime,
     arun,
@@ -218,6 +220,8 @@ __all__ = [
     "AssetKind",
     "client",
     "Require",
+    "Setting",
+    "MissingSettingsError",
     "structure",
     "ManyExpander",
     "Shrinker",

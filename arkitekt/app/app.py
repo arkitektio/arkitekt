@@ -64,6 +64,7 @@ from arkitekt_spec.declare.catalogs import BlokCheckMode, ComponentSpec, Operati
 from arkitekt_spec.declare.coercible_types import OptimisticCoercible
 from arkitekt_spec.declare.provider import Provider
 from arkitekt_spec.declare.register import WrappedFunction
+from arkitekt_spec.declare.settings import registry_settings
 from arkitekt_spec.declare.structures.convert import AppNamespace, source_root
 from arkitekt_spec.declare.structures.model import ensure_model_dataclass, model_field
 from arkitekt_spec.declare.structures.utils import id_shrink
@@ -340,6 +341,7 @@ class App(Bundle, Generic[Ctx]):
             **dict(app_manifest(self)),
             requirements=self.requirements,
             public_sources=list(self.public_sources),
+            settings=registry_settings(self.declaration()),
         )
 
     def snapshot(
@@ -363,6 +365,7 @@ class App(Bundle, Generic[Ctx]):
             update={
                 "requirements": _requirements_of(registry),
                 "scopes": _scopes_of(registry, self.asked_scopes),
+                "settings": registry_settings(registry),
             }
         )
         if device_id is not None:

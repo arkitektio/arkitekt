@@ -10,7 +10,7 @@ clients as any run does, and its actions are handed them by annotation.
 
 import asyncio
 import contextlib
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, overload
 
 from arkitekt_spec.declare.app import AppRegistry
@@ -34,6 +34,7 @@ def serve(
     fastapi_app: "FastAPI",
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: None = None,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -55,6 +56,7 @@ def serve(
     fastapi_app: "FastAPI",
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: Ctx,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -77,6 +79,7 @@ def serve(
     fastapi_app: "FastAPI",
     *,
     clients: Sequence[Any] = (),
+    settings: Mapping[str, str] | None = None,
     context: object = None,
     url: str | Source = DISCOVER,
     token: str | Source | None = DISCOVER,
@@ -172,6 +175,7 @@ def serve(
     runtime = Runtime(
         app=app,
         handed=list(clients),
+        handed_settings=dict(settings or {}),
         options=ConnectionOptions(
             url=url,
             token=token,

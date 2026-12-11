@@ -273,6 +273,21 @@ def report_versions(console: Console, rt: "Runtime[Any]") -> None:
         )
 
 
+def report_settings(console: Console, rt: "Runtime[Any]") -> None:
+    """One line per declared setting: set, default or unset; never the value."""
+    snapshot = rt.snapshot
+    for setting in snapshot.manifest.settings if snapshot else []:
+        value = rt.settings.get(setting.key)
+        state = (
+            "unset"
+            if value is None
+            else "default"
+            if value == setting.default
+            else "set"
+        )
+        done(console, f"setting {escape(setting.key)}", state)
+
+
 async def watch_paths(
     console: Console,
     rt: "Runtime[Any]",
@@ -340,6 +355,7 @@ async def connected(
         report_session(console, rt, before, options, work_dir)
         reported = report_connection(console, rt)
         report_versions(console, rt)
+        report_settings(console, rt)
         # A providing run lasts: follow its paths. A call is over before they settle.
         watcher = (
             asyncio.create_task(watch_paths(console, rt, reported)) if provide else None
