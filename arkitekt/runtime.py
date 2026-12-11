@@ -32,8 +32,8 @@ from typing import (
 from arkitekt_spec.declare.agents.connection import ConnectionState
 from arkitekt_spec.declare.agents.types import RunAware
 from arkitekt_spec.declare.client import ClientDeclaration
-from arkitekt_spec.declare.settings import apply_settings
 from arkitekt_spec.declare.provider import Provider
+from arkitekt_spec.declare.settings import apply_settings
 from fakts import Fakts, oauth2
 from fakts.grants.remote.authorizers.device_code import (
     DeviceCodeChallenge,

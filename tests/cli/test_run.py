@@ -613,6 +613,9 @@ def test_call_remote_connects_the_app_and_calls_through_its_rekuest(
             return {"returned": kwargs["n"] + 1}
 
     class FakeRuntime:
+        snapshot = None  # declares no settings
+        settings: dict[str, str | None] = {}
+
         def require(self, cls: type) -> FakeRekuest:
             assert cls is RekuestCaller
             return FakeRekuest()
@@ -654,6 +657,9 @@ def test_call_remote_with_an_agent_calls_the_action_on_that_agent(
             seen["call"] = (action, on_agent)
 
     class FakeRuntime:
+        snapshot = None  # declares no settings
+        settings: dict[str, str | None] = {}
+
         def require(self, cls: type) -> FakeRekuest:
             return FakeRekuest()
 
@@ -689,6 +695,9 @@ def test_call_remote_without_an_app_calls_as_the_cli_app_with_rekuest(
             return "ok"
 
     class FakeRuntime:
+        snapshot = None  # declares no settings
+        settings: dict[str, str | None] = {}
+
         def require(self, cls: type) -> FakeRekuest:
             return FakeRekuest()
 
@@ -752,6 +761,9 @@ def test_call_remote_finds_one_of_the_apps_actions_by_its_name(
             return "ok"
 
     class FakeRuntime:
+        snapshot = None  # declares no settings
+        settings: dict[str, str | None] = {}
+
         def require(self, cls: type) -> FakeRekuest:
             return FakeRekuest()
 

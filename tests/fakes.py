@@ -161,6 +161,9 @@ class RecordedRun:
         self.fakts = fakts
         self.during = during
         self.task_listener: TaskListener | None = None
+        # What a run reports of its settings: none were declared.
+        self.snapshot: object = None
+        self.settings: dict[str, str | None] = {}
 
     async def arun(self, context: object = None) -> None:
         """Record the run as the user asked for it; then do what the test wants of it."""

@@ -28,7 +28,7 @@ def test_a_local_run_hands_its_actions_the_settings() -> None:
     app = build_app()
     with local_app(app, settings={"openai_api_key": "sk-1"}) as rt:
         assert (
-            rt.call_local(app.registry.declared_implementations["key"].function)
+            rt.call_local(app.registry.declared_implementations["handed"].function)
             == "sk-1"
         )
 
