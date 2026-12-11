@@ -1398,6 +1398,7 @@ class App(Bundle, Generic[Ctx]):
         min: int | None = None,
         max: int | None = None,
         version: str | None = None,
+        manual: bool = True,
     ) -> Callable[[C], C]:
         """Declare a protocol: what this app demands of another app. ``@app.declare(app="lab")``.
 
@@ -1424,6 +1425,7 @@ class App(Bundle, Generic[Ctx]):
             min: Minimum viable number of matching agents.
             max: Maximum viable number of matching agents.
             version: The protocol's version.
+            manual: False forbids a person doing it instead ("Do it myself").
 
         Returns:
             A class decorator returning the class.
@@ -1441,6 +1443,7 @@ class App(Bundle, Generic[Ctx]):
                 min=min,
                 max=max,
                 version=version,
+                manual=manual,
             )
             return cls
 
