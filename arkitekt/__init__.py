@@ -128,9 +128,18 @@ from arkitekt_spec.declare.errors import (
     StateChanged,
     StatePreconditionFailed,
 )
+from arkitekt_spec.declare.geometry import Extent, Pose, Seat, Within
 from arkitekt_spec.declare.interactions import AskMethod, InformMethod, ask, inform
 from arkitekt_spec.declare.provider import Provider, provider
 from arkitekt_spec.declare.register import WrappedFunction
+from arkitekt_spec.declare.routes import (
+    At,
+    MultiRoute,
+    Route,
+    Slot,
+    Slots,
+    Trajectory,
+)
 from arkitekt_spec.declare.stamps import context, declare, interactions, model, state
 from arkitekt_spec.declare.structures.declare import structure
 from arkitekt_spec.declare.structures.model import model_field
@@ -149,6 +158,14 @@ from arkitekt_spec.declare.task import (
     TaskBlok,
     aretry,
     retry,
+)
+from arkitekt_spec.declare.things import (
+    Print,
+    Thing,
+    Vendor,
+    declare_thing,
+    filled,
+    thing,
 )
 from arkitekt_spec.declare.widgets import withEffect, withValidator
 from arkitekt_spec.declare.wiring import Require
@@ -230,6 +247,23 @@ __all__ = [
     "context",
     "declare",
     "interactions",
+    # physical things an action depends on (RFC-2)
+    "Thing",
+    "thing",
+    "declare_thing",
+    "filled",
+    "At",
+    "Extent",
+    "Pose",
+    "Seat",
+    "Within",
+    "MultiRoute",
+    "Route",
+    "Slot",
+    "Slots",
+    "Trajectory",
+    "Print",
+    "Vendor",
     "provider",
     "Provider",
     "WrappedFunction",

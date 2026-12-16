@@ -49,6 +49,7 @@ from arkitekt_spec.actions import (
     ComponentNodeInput,
     Effects,
     Execution,
+    PlaceRequirementInput,
     PortGroupInput,
     TestTargetInput,
     ValidatorInput,
@@ -62,6 +63,7 @@ from arkitekt_spec.declare.blok.action import ActionBloks
 from arkitekt_spec.declare.bundle import Bundle
 from arkitekt_spec.declare.catalogs import BlokCheckMode, ComponentSpec, OperationSpec
 from arkitekt_spec.declare.coercible_types import OptimisticCoercible
+from arkitekt_spec.declare.geometry import Pose, Seat, Within
 from arkitekt_spec.declare.provider import Provider
 from arkitekt_spec.declare.register import WrappedFunction
 from arkitekt_spec.declare.settings import registry_settings
@@ -410,6 +412,7 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
+        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> Callable[[Callable[P, R]], WrappedFunction[P, R]]: ...
 
     def action(
@@ -443,6 +446,7 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
+        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> WrappedFunction[P, R] | Callable[[Callable[P, R]], WrappedFunction[P, R]]:
         """Offer a function as an action: ``@app.action`` or ``@app.action(name=...)``.
 
@@ -512,6 +516,10 @@ class App(Bundle, Generic[Ctx]):
             estimated_runtime_ui: A richer formula for the form only, shown instead of
                 ``estimated_runtime``, which it requires: any pure function, and the
                 form's values too. The two can disagree.
+            place_requires: Slots that must be filled before it runs
+                (``[filled("self.tips", "tips")]``); unmet holds the task. A plain action
+                names its own slots (``self.<slot>``); a workflow also its dependencies'
+                and its slot params'.
 
         Returns:
             The function, still callable as itself -- pass it its clients and a
@@ -551,6 +559,7 @@ class App(Bundle, Generic[Ctx]):
                 dynamic_informs=dynamic_informs,
                 estimated_runtime=estimated_runtime,
                 estimated_runtime_ui=estimated_runtime_ui,
+                place_requires=place_requires,
             )
 
         if function is not None:
@@ -588,6 +597,7 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
+        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> WrappedFunction[P, R]:
         """Offer a function as an action, as a plain call: ``app.register_action(function, name=...)``.
 
@@ -627,6 +637,7 @@ class App(Bundle, Generic[Ctx]):
             dynamic_informs=dynamic_informs,
             estimated_runtime=estimated_runtime,
             estimated_runtime_ui=estimated_runtime_ui,
+            place_requires=place_requires,
         )
         return self._offer("register_action", function, options)
 
@@ -664,6 +675,7 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
+        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> Callable[[Callable[P, R]], WrappedFunction[P, R]]: ...
 
     def workflow(
@@ -697,6 +709,7 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
+        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> WrappedFunction[P, R] | Callable[[Callable[P, R]], WrappedFunction[P, R]]:
         """Offer a workflow: an action that may call other actions. ``@app.workflow``.
 
@@ -775,6 +788,10 @@ class App(Bundle, Generic[Ctx]):
             estimated_runtime_ui: A richer formula for the form only, shown instead of
                 ``estimated_runtime``, which it requires: any pure function, and the
                 form's values too. The two can disagree.
+            place_requires: Slots that must be filled before it runs
+                (``[filled("self.tips", "tips")]``); unmet holds the task. A plain action
+                names its own slots (``self.<slot>``); a workflow also its dependencies'
+                and its slot params'.
 
         Returns:
             The function, still callable as itself -- pass it its clients and a
@@ -814,6 +831,7 @@ class App(Bundle, Generic[Ctx]):
                 dynamic_informs=dynamic_informs,
                 estimated_runtime=estimated_runtime,
                 estimated_runtime_ui=estimated_runtime_ui,
+                place_requires=place_requires,
             )
 
         if function is not None:
@@ -851,6 +869,7 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
+        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> WrappedFunction[P, R]:
         """Offer a function as a workflow, as a plain call: ``app.register_workflow(function, name=...)``.
 
@@ -891,6 +910,7 @@ class App(Bundle, Generic[Ctx]):
             dynamic_informs=dynamic_informs,
             estimated_runtime=estimated_runtime,
             estimated_runtime_ui=estimated_runtime_ui,
+            place_requires=place_requires,
         )
         return self._offer("register_action", function, options)
 
@@ -1354,6 +1374,29 @@ class App(Bundle, Generic[Ctx]):
                 SHA-256 of its exact bytes. Required with ``source``.
         """
         self._record("register_asset", name, path, kind, source=source, ref=ref)
+
+    def slot(
+        self,
+        name: str,
+        *,
+        pose: Pose,
+        fit: Within | Seat | None = None,
+    ) -> None:
+        """Declare a slot of the agent: one place on it to put one thing::
+
+            app.slot("in", pose=Pose("12 cm", "3 cm", "0 m"), fit=Within(Extent("8 cm", "3 cm", "10 cm")))
+
+        Workflows name it as ``'<dependency>.in'``, its own actions as ``'self.in'``. Registering replaces the slots it declared before.
+        Its pose is a contract: fixed in the agent's frame, never moved by it; what the agent moves
+        (a gripper) has no slot.
+
+        Args:
+            name: Its name on the agent.
+            pose: Where a thing's base centre goes, in the agent's frame (Y up).
+            fit: ``Within(...)`` whatever fits in the box, ``Seat(..., "0.5 mm")`` what
+                seats in it. None: anything.
+        """
+        self._record("slot", name, pose=pose, fit=fit)
 
     def ui_catalog(
         self,
