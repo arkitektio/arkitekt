@@ -160,7 +160,6 @@ from arkitekt_spec.declare.task import (
     retry,
 )
 from arkitekt_spec.declare.things import (
-    Print,
     Thing,
     Vendor,
     declare_thing,
@@ -262,7 +261,6 @@ __all__ = [
     "Slot",
     "Slots",
     "Trajectory",
-    "Print",
     "Vendor",
     "provider",
     "Provider",

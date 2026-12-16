@@ -63,7 +63,7 @@ from arkitekt_spec.declare.blok.action import ActionBloks
 from arkitekt_spec.declare.bundle import Bundle
 from arkitekt_spec.declare.catalogs import BlokCheckMode, ComponentSpec, OperationSpec
 from arkitekt_spec.declare.coercible_types import OptimisticCoercible
-from arkitekt_spec.declare.geometry import Pose, Seat, Within
+from arkitekt_spec.declare.geometry import Extent, Pose, Seat, Within
 from arkitekt_spec.declare.provider import Provider
 from arkitekt_spec.declare.register import WrappedFunction
 from arkitekt_spec.declare.settings import registry_settings
@@ -1397,6 +1397,13 @@ class App(Bundle, Generic[Ctx]):
                 seats in it. None: anything.
         """
         self._record("slot", name, pose=pose, fit=fit)
+
+    def footprint(self, extent: Extent) -> None:
+        """Declare the box the agent takes in a room, its origin the base centre of its frame.
+
+        This, or a default scene blok, makes it placeable: an agent with slots needs one.
+        """
+        self._record("footprint", extent)
 
     def ui_catalog(
         self,
