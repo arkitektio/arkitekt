@@ -38,6 +38,7 @@ from arkitekt_spec.actions import (
     Effects,
     Execution,
     OptimisticInput,
+    PlaceRequirementInput,
     PortGroupInput,
     PortKind,
     PortMatchInput,
@@ -308,6 +309,7 @@ __all__ = [
     "UtilCallInput",
     "TestTargetInput",
     "OptimisticInput",
+    "PlaceRequirementInput",
     "ToOptimisticProtocol",
     "PortKind",
     # bloks, catalogs and modules
