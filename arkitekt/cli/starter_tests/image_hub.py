@@ -30,6 +30,6 @@ def test_a_blurred_image_is_as_large_and_smoother(teststack: TestStack[None]) ->
 
     blurred = teststack.call("blur_image", image=image, radius=2)
 
-    assert blurred.label == "Blurred Random image"
+    assert blurred.label == "Random image › blurred"
     assert blurred.data.squeeze().shape == (16, 16)
     assert float(blurred.data.var()) < float(image.data.var())

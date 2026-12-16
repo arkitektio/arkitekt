@@ -275,10 +275,12 @@ def segment_image(
         labels = label_objects(pixels > otsu_threshold(pixels))
         state.objects = int(labels.max())
         step(state, task, 75, "Storing the objects")
-        stored = mikro.create_array_dataset(
+        stored = mikro.create_derived_array_dataset(
             data=xr.DataArray(labels.astype("uint16"), dims=("y", "x")),
             scales=[],
-            name=f"Objects of {image.label}",
+            # What this app calls the output: fixed, never built from data. The
+            # server names the dataset "<image> › objects".
+            key="objects",
             axes=["y", "x"],
             # Pixel for pixel the lens it was computed from, its values turned into
             # labels: what makes it a label mask, drawn as one in a scene.

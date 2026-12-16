@@ -57,10 +57,10 @@ def segment(
     labels = xr.DataArray(
         label(pixels > threshold_otsu(pixels)).astype(np.uint16), dims=image.data.dims
     )
-    result = mikro.create_array_dataset(
+    result = mikro.create_derived_array_dataset(
         data=labels,
         scales=[],
-        name="labels",
+        key="labels",
         axes=image.carried_axes(labels.dims),
         derived_from=[image.derive_identity(value_relation="TRANSFORMED")],
     )

@@ -53,10 +53,11 @@ def denoise(
     )
     task.progress(70, "Uploading")
 
-    result = mikro.create_array_dataset(
+    result = mikro.create_derived_array_dataset(
         data=smoothed,  # We just created this array, so we can pass it directly to mikro to store it.
         scales=[],
-        name=f"denoised (sigma={sigma})",
+        # What this app calls the output: fixed, never built from data (sigma). The server names it "<volume> › denoised".
+        key="denoised",
         # We need to tell mikro what axes the result has, so it can be used in the same way as the input. The lens' `carried_axes` method copies the axes from the input volume to the output.
         axes=volume.carried_axes(smoothed.dims),
         # Same grid as this very input, with the values transformed.

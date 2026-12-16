@@ -44,7 +44,7 @@ def test_the_objects_of_an_image_are_stored_as_an_image_of_their_own(
 
     objects = teststack.call("segment_image", image=image)
 
-    assert objects.label == "Objects of Test image of 4 blobs"
+    assert objects.label == "Test image of 4 blobs › objects"
     labels = objects.data.squeeze().compute().values
     assert labels.shape == (64, 64)
     assert labels.max() == teststack.runtime.agent.states["Analysis"].objects

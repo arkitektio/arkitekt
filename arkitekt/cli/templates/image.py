@@ -96,10 +96,12 @@ def blur_image(image: Image, mikro: Mikro, radius: int = 2) -> Image:
     pixels = image.data.squeeze().compute().values
     if pixels.ndim != 2:
         raise ValueError(f"Only an image of two dimensions can be blurred, and this one has {pixels.ndim}")
-    blurred = mikro.create_array_dataset(
+    blurred = mikro.create_derived_array_dataset(
         data=xr.DataArray(blur_pixels(pixels, radius), dims=("y", "x")),
         scales=[],
-        name=f"Blurred {image.label}",
+        # What this app calls the output: fixed, never built from data. The
+        # server names the dataset "<image> › blurred".
+        key="blurred",
         axes=["y", "x"],
         # Computed from the lens, pixel for pixel: it is placed wherever the lens is.
         derived_from=[LensDerivedFromInput(lens=image.id, transform=IdentityTransformInput())],
