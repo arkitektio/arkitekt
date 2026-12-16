@@ -375,10 +375,10 @@ requires-dist = [
     { name = "alpaka", marker = "extra == 'all'", specifier = ">=4" },
     { name = "alpaka", marker = "extra == 'alpaka'", specifier = ">=4" },
     { name = "arkitekt-fastapi", marker = "extra == 'serve'", specifier = ">=4.1" },
-    { name = "arkitekt-runtime", marker = "extra == 'all'", specifier = ">=11.1" },
-    { name = "arkitekt-runtime", marker = "extra == 'rekuest'", specifier = ">=11.1" },
-    { name = "arkitekt-runtime", extras = ["qt"], marker = "extra == 'qt'", specifier = ">=11.1" },
-    { name = "arkitekt-spec", specifier = ">=14.6" },
+    { name = "arkitekt-runtime", marker = "extra == 'all'", specifier = ">=11.3" },
+    { name = "arkitekt-runtime", marker = "extra == 'rekuest'", specifier = ">=11.3" },
+    { name = "arkitekt-runtime", extras = ["qt"], marker = "extra == 'qt'", specifier = ">=11.3" },
+    { name = "arkitekt-spec", specifier = ">=14.8" },
     { name = "click", specifier = ">=8.2.0" },
     { name = "elektro", marker = "extra == 'all'", specifier = ">=7" },
     { name = "elektro", marker = "extra == 'elektro'", specifier = ">=7" },
@@ -475,7 +475,7 @@ wheels = [
 
 [[package]]
 name = "arkitekt-runtime"
-version = "11.1.0"
+version = "11.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arkitekt-spec" },
@@ -485,9 +485,9 @@ dependencies = [
     { name = "opentelemetry-api" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/55/81/8a6c35b90d53efe3d8c0cbb6070989e445c68f6323db38655f8eb4a2676a/arkitekt_runtime-11.1.0.tar.gz", hash = "sha256:ab6af1cc1000a8b2f3ab0df7f786ed50cdfbb7055ead48c2799751c44f499c86", size = 146307, upload-time = "2026-12-11T16:16:10Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d0/19/4d39e8fb359fac87aff8d98f3568b7abc948da9671db4253c07d45c8b9e6/arkitekt_runtime-11.3.0.tar.gz", hash = "sha256:a6f84bed44cd398e756ea5e1eedecd3e31de36d6c2fe532ef956017a83cd5098", size = 146393, upload-time = "2026-12-16T11:03:57.591Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/55/03/c6a47bdd194b26a4b2b2f19d5f13b0be387bb14479cd301313accda91b2f/arkitekt_runtime-11.1.0-py3-none-any.whl", hash = "sha256:5fcd6683c0355d4beaee47ef2ae7eb2869b4c6c79b620ede171988370c702ad6", size = 178284, upload-time = "2026-12-11T16:16:08.785Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/2b/3b067dab85c210e89d97cdf5838caab6c830d54818fdc6a88c28877ef648/arkitekt_runtime-11.3.0-py3-none-any.whl", hash = "sha256:6241ffd8a1b6ba245295671416fbdb20253aa443a588bd4bb96f6b4de0c8a9c7", size = 178372, upload-time = "2026-12-16T11:03:56.466Z" },
 ]
 
 [package.optional-dependencies]
@@ -497,7 +497,7 @@ qt = [
 
 [[package]]
 name = "arkitekt-spec"
-version = "14.6.0"
+version = "14.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -507,9 +507,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3d/bb/9f6b2b6ed4aa9e26cafb7abcc51f102606f4a2edcbc79aa3e084b2bb46fc/arkitekt_spec-14.6.0.tar.gz", hash = "sha256:8ba8480e5c9866b06f1caa1d0c2284edc3bc6092da0c91ad7bfd48a51d50a2d9", size = 421031, upload-time = "2026-12-11T16:02:32.355Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/91/80/7f212b0bef4dcb86b76612938e54d793d729b4a418b74c21ff7a1262d50a/arkitekt_spec-14.8.0.tar.gz", hash = "sha256:4dfec0b08064574ed29f6773f227ab81b35f91906c10f32dddce925cda453bd4", size = 433542, upload-time = "2026-12-16T11:06:56.854Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/00/aa/e5620d0c2e9eeb7dc03937586559979f0d1e5aa95bd5e911e8160e892a74/arkitekt_spec-14.6.0-py3-none-any.whl", hash = "sha256:a5147fa2de5498b272a94563edd0246ff4f2e0157d4d7484c8e6c50e4c17f5ae", size = 481635, upload-time = "2026-12-11T16:02:31.081Z" },
+    { url = "https://files.pythonhosted.org/packages/20/ce/c7df7f7252b23dcafa4cedacd6916914fd0cafebac87f3c580cf506af994/arkitekt_spec-14.8.0-py3-none-any.whl", hash = "sha256:7c498cc45f196b4dd22e0ee9900939c4af27b3177cf9ad9d99cd35aff7cf679c", size = 495476, upload-time = "2026-12-16T11:06:55.593Z" },
 ]
 
 [[package]]
