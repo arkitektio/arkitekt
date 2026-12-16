@@ -43,8 +43,10 @@ from arkitekt_spec.actions import (
     PortKind,
     PortMatchInput,
     ReturnPortInput,
+    RouteStateRequirementInput,
     StateDemandInput,
     StateDependencyInput,
+    TeachingInput,
     TestTargetInput,
     UtilCallInput,
     ValidatorInput,
@@ -139,6 +141,8 @@ from arkitekt_spec.declare.routes import (
     Route,
     Slot,
     Slots,
+    Taught,
+    Teaching,
     Trajectory,
 )
 from arkitekt_spec.declare.stamps import context, declare, interactions, model, state
@@ -262,6 +266,8 @@ __all__ = [
     "Slot",
     "Slots",
     "Trajectory",
+    "Teaching",
+    "Taught",
     "Vendor",
     "provider",
     "Provider",
@@ -310,6 +316,8 @@ __all__ = [
     "TestTargetInput",
     "OptimisticInput",
     "PlaceRequirementInput",
+    "RouteStateRequirementInput",
+    "TeachingInput",
     "ToOptimisticProtocol",
     "PortKind",
     # bloks, catalogs and modules
