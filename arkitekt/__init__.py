@@ -134,6 +134,7 @@ from arkitekt_spec.declare.errors import (
 )
 from arkitekt_spec.declare.geometry import Extent, Pose, Seat, Shell, Within
 from arkitekt_spec.declare.interactions import AskMethod, InformMethod, ask, inform
+from arkitekt_spec.declare.locks import Lock, locked
 from arkitekt_spec.declare.provider import Provider, provider
 from arkitekt_spec.declare.register import WrappedFunction
 from arkitekt_spec.declare.routes import (
@@ -268,6 +269,8 @@ __all__ = [
     "Route",
     "Slot",
     "Slots",
+    "Lock",
+    "locked",
     "Trajectory",
     "Teaching",
     "Taught",
