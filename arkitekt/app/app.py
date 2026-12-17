@@ -63,13 +63,14 @@ from arkitekt_spec.declare.blok.action import ActionBloks
 from arkitekt_spec.declare.bundle import Bundle
 from arkitekt_spec.declare.catalogs import BlokCheckMode, ComponentSpec, OperationSpec
 from arkitekt_spec.declare.coercible_types import OptimisticCoercible
-from arkitekt_spec.declare.geometry import Extent, Pose, Seat, Within
+from arkitekt_spec.declare.geometry import Extent, Pose, Seat, Shell, Within
 from arkitekt_spec.declare.provider import Provider
 from arkitekt_spec.declare.register import WrappedFunction
 from arkitekt_spec.declare.settings import registry_settings
 from arkitekt_spec.declare.structures.convert import AppNamespace, source_root
 from arkitekt_spec.declare.structures.model import ensure_model_dataclass, model_field
 from arkitekt_spec.declare.structures.utils import id_shrink
+from arkitekt_spec.declare.task import StateRequirement
 from arkitekt_spec.scalars import JSONSerializable
 from fakts.models import Manifest, PublicSource, Requirement
 
@@ -171,6 +172,8 @@ class App(Bundle, Generic[Ctx]):
             ``App[Config]`` and every run must pass an instance.
         effects: What running an action again would do, for the actions that don't
             say themselves. Informational.
+        movable: The agent moves within its frame and reports where it is: its actions
+            and background tasks may take its ``Body``.
 
     Raises:
         TypeError: If a client is not a ``@client`` class, or a provider not a provider.
@@ -193,6 +196,7 @@ class App(Bundle, Generic[Ctx]):
         root: str | Path | None = None,
         app_context: None = None,
         effects: Effects | None = None,
+        movable: bool = False,
     ) -> None: ...
 
     @overload
@@ -212,6 +216,7 @@ class App(Bundle, Generic[Ctx]):
         root: str | Path | None = None,
         app_context: type[Ctx],
         effects: Effects | None = None,
+        movable: bool = False,
     ) -> None: ...
 
     def __init__(
@@ -230,6 +235,7 @@ class App(Bundle, Generic[Ctx]):
         root: str | Path | None = None,
         app_context: type[Ctx] | None = None,
         effects: Effects | None = None,
+        movable: bool = False,
     ) -> None:
         super().__init__()
         caller = _caller()
@@ -251,6 +257,8 @@ class App(Bundle, Generic[Ctx]):
         )
         self._app_context: type[Ctx] | None = app_context
         self.default_effects: Effects | None = effects
+        # Its agent moves within its frame and reports where its body is (`Body`).
+        self.movable: bool = movable
         if provider is not None and not isinstance(provider, Provider):
             raise TypeError(
                 f"{provider!r} is not a provider: pass what a package exports, e.g. "
@@ -307,6 +315,7 @@ class App(Bundle, Generic[Ctx]):
             root=self.root,
             app_context=self._app_context,
             default_effects=self.default_effects,
+            movable=self.movable,
             provider=provider,
         )
         self._assembled[id(provider)] = (key, registry)
@@ -1379,24 +1388,40 @@ class App(Bundle, Generic[Ctx]):
         self,
         name: str,
         *,
-        pose: Pose,
+        pose: Pose | None = None,
         fit: Within | Seat | None = None,
+        anchor: str | None = None,
+        reachable_when: Sequence[StateRequirement] = (),
     ) -> None:
         """Declare a slot of the agent: one place on it to put one thing::
 
             app.slot("in", pose=Pose("12 cm", "3 cm", "0 m"), fit=Within(Extent("8 cm", "3 cm", "10 cm")))
 
         Workflows name it as ``'<dependency>.in'``, its own actions as ``'self.in'``. Registering replaces the slots it declared before.
-        Its pose is a contract: fixed in the agent's frame, never moved by it; what the agent moves
-        (a gripper) has no slot.
+        Its pose is a contract: fixed in the agent's frame, never moved by it. A slot the agent
+        moves names an ``<Anchor>`` of its default scene blok, and is drawn there::
+
+            app.slot("grip", anchor="gripper")  # holds things, no route ends there
+            app.slot("stage", anchor="stage", pose=Pose(y="20 cm"), reachable_when=[AT_LOAD])
 
         Args:
             name: Its name on the agent.
-            pose: Where a thing's base centre goes, in the agent's frame (Y up).
+            pose: Where a thing's base centre goes, in the agent's frame (Y up). None: nowhere
+                fixed.
+            anchor: The anchor it is drawn at.
+            reachable_when: What the agent's own state must hold when a thing is carried to or
+                from its pose: until then the move waits.
             fit: ``Within(...)`` whatever fits in the box, ``Seat(..., "0.5 mm")`` what
                 seats in it. None: anything.
         """
-        self._record("slot", name, pose=pose, fit=fit)
+        self._record(
+            "slot",
+            name,
+            pose=pose,
+            fit=fit,
+            anchor=anchor,
+            reachable_when=reachable_when,
+        )
 
     def footprint(self, extent: Extent) -> None:
         """Declare the box the agent takes in a room, its origin the base centre of its frame.
@@ -1404,6 +1429,34 @@ class App(Bundle, Generic[Ctx]):
         This, or a default scene blok, makes it placeable: an agent with slots needs one.
         """
         self._record("footprint", extent)
+
+    def reach(self, shape: Shell | Extent, *, pose: Pose | None = None) -> None:
+        """Declare what the agent could reach in theory, at its grip point::
+
+            app.reach(Shell("92 cm", inner="20 cm"), pose=Pose(y="15 cm"))
+
+        Outside is impossible, inside only maybe: it never stands in for a taught route, and a
+        fresh taught route wins over it. Measured from its body: a movable agent reaches from
+        anywhere in its :meth:`range`.
+
+        Args:
+            shape: An arm's shell, or a gantry's box (``Extent``), centred on ``pose`` and rising
+                from it.
+            pose: Where the shell's centre (the shoulder) or the box's origin is, in the agent's
+                frame (Y up). None: the frame's origin.
+        """
+        self._record("reach", shape, pose=pose)
+
+    def range(self, extent: Extent, *, pose: Pose | None = None) -> None:
+        """Declare where a movable agent's body may go within its frame, when the device sets
+        it: a rail's ``app.range(Extent("4 m", "0 m", "0 m"))``. What depends on the room (a
+        robot driving freely), a person sets where it is placed.
+
+        Args:
+            extent: The box its body's origin stays in, centred on ``pose`` and rising from it.
+            pose: Where the box's origin is, in the agent's frame (Y up). None: the frame's.
+        """
+        self._record("range", extent, pose=pose)
 
     def ui_catalog(
         self,

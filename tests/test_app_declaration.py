@@ -8,7 +8,17 @@ its manifest says, and that declaring never connects anything.
 import pytest
 from arkitekt_spec.declare.definition.errors import DefinitionError
 
-from arkitekt import App, AppDeclarationError, Bundle
+from arkitekt import (
+    App,
+    AppDeclarationError,
+    Body,
+    Bundle,
+    DescriptorOperator,
+    Extent,
+    Pose,
+    Shell,
+    StateRequirement,
+)
 
 from .fakes import BUILT, OtherClient, Picture, PictureClient
 
@@ -273,3 +283,85 @@ def test_a_named_return_is_read_by_its_key() -> None:
     assert [
         port.key for port in app.registry.implementations["count"].definition.returns
     ] == ["count"]
+
+
+def test_an_apps_reach_keeps_its_pose() -> None:
+    """Replayed from the app: an option named as one of ``_record``'s own is lost on the way."""
+    app = App("arm", "0.1.0")
+    app.footprint(Extent("40 cm", "45 cm", "40 cm"))
+    app.reach(Shell("92 cm", inner="20 cm"), pose=Pose(y="15 cm"))
+
+    reach = app.registry.to_registered_agent_input().reach
+
+    assert reach is not None and (reach.outer, reach.inner) == (0.92, 0.2)
+    assert reach.affine_matrix is not None and reach.affine_matrix[1][3] == 0.15
+
+
+def test_only_a_movable_app_takes_its_body() -> None:
+    app = App("robot", "0.1.0", movable=True)
+    app.range(Extent("4 m", "0 m", "2 m"))
+
+    @app.action
+    def drive(body: Body, distance: int) -> None:
+        """Drive."""
+
+    @app.background
+    def odometry(body: Body) -> None:
+        """Report as it drives."""
+
+    declared = app.registry.to_registered_agent_input()
+    assert declared.movable is True
+    assert declared.range is not None and declared.range.extent == (4.0, 0.0, 2.0)
+    assert [
+        port.key for port in app.registry.implementations["drive"].definition.args or ()
+    ] == ["distance"]
+
+    fixed = App("arm", "0.1.0")
+    fixed.action(drive)
+    with pytest.raises(AppDeclarationError, match="movable=True"):
+        fixed.declaration()
+
+
+def test_a_slot_that_moves_is_drawn_at_an_anchor() -> None:
+    at_load = StateRequirement(
+        state="Stage",
+        path="/position",
+        operator=DescriptorOperator.EQUALS,
+        value="load",
+    )
+
+    def microscope(scene: str) -> App:
+        app = App("scope", "0.1.0")
+
+        @app.state
+        class Stage:
+            position: str = "load"
+
+        app.slot(
+            "stage", anchor="stage", pose=Pose(y="20 cm"), reachable_when=[at_load]
+        )
+        app.slot("tray", anchor="tray")
+        app.blok(
+            "scope",
+            f'<Blok kind="agent" context="scene"><Scene>{scene}</Scene></Blok>',
+            default=True,
+        )
+        return app
+
+    app = microscope('<Anchor name="stage" /><Anchor name="tray" />')
+    stage, tray = (
+        app.declaration() and app.registry.to_registered_agent_input().slots or ()
+    )
+    assert tray.affine_matrix is None and tray.reachable_when is None
+    assert stage.anchor == "stage" and stage.affine_matrix is not None
+    (requirement,) = stage.reachable_when or ()
+    assert (requirement.state, requirement.path, requirement.value) == (
+        "Stage",
+        "/position",
+        "load",
+    )
+
+    with pytest.raises(AppDeclarationError, match='Anchor name="tray"'):
+        microscope('<Anchor name="stage" />').declaration()
+    with pytest.raises(ValueError, match="when it is at its pose"):
+        App("scope", "0.1.0").registry.slot("stage", anchor="stage", pose=Pose())

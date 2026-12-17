@@ -106,6 +106,7 @@ from arkitekt_spec.declare.blok.validate import (
     validate_blok,
     validate_bsx,
 )
+from arkitekt_spec.declare.body import Body
 from arkitekt_spec.declare.bundle import Bundle, Entry
 from arkitekt_spec.declare.catalogs import (
     BLOK_ARGS_ROOT,
@@ -131,7 +132,7 @@ from arkitekt_spec.declare.errors import (
     StateChanged,
     StatePreconditionFailed,
 )
-from arkitekt_spec.declare.geometry import Extent, Pose, Seat, Within
+from arkitekt_spec.declare.geometry import Extent, Pose, Seat, Shell, Within
 from arkitekt_spec.declare.interactions import AskMethod, InformMethod, ask, inform
 from arkitekt_spec.declare.provider import Provider, provider
 from arkitekt_spec.declare.register import WrappedFunction
@@ -257,9 +258,11 @@ __all__ = [
     "declare_thing",
     "filled",
     "At",
+    "Body",
     "Extent",
     "Pose",
     "Seat",
+    "Shell",
     "Within",
     "MultiRoute",
     "Route",
