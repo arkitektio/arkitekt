@@ -375,10 +375,10 @@ requires-dist = [
     { name = "alpaka", marker = "extra == 'all'", specifier = ">=4" },
     { name = "alpaka", marker = "extra == 'alpaka'", specifier = ">=4" },
     { name = "arkitekt-fastapi", marker = "extra == 'serve'", specifier = ">=4.1" },
-    { name = "arkitekt-runtime", marker = "extra == 'all'", specifier = ">=11.3" },
-    { name = "arkitekt-runtime", marker = "extra == 'rekuest'", specifier = ">=11.3" },
-    { name = "arkitekt-runtime", extras = ["qt"], marker = "extra == 'qt'", specifier = ">=11.3" },
-    { name = "arkitekt-spec", specifier = ">=14.9" },
+    { name = "arkitekt-runtime", marker = "extra == 'all'", specifier = ">=11.4" },
+    { name = "arkitekt-runtime", marker = "extra == 'rekuest'", specifier = ">=11.4" },
+    { name = "arkitekt-runtime", extras = ["qt"], marker = "extra == 'qt'", specifier = ">=11.4" },
+    { name = "arkitekt-spec", specifier = ">=14.10" },
     { name = "click", specifier = ">=8.2.0" },
     { name = "elektro", marker = "extra == 'all'", specifier = ">=7" },
     { name = "elektro", marker = "extra == 'elektro'", specifier = ">=7" },
@@ -400,8 +400,8 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.2" },
     { name = "qtpy", marker = "extra == 'qt'", specifier = ">=2.4.3" },
     { name = "rath", specifier = ">=4.1.3" },
-    { name = "rekuest", marker = "extra == 'all'", specifier = ">=19" },
-    { name = "rekuest", marker = "extra == 'rekuest'", specifier = ">=19" },
+    { name = "rekuest", marker = "extra == 'all'", specifier = ">=19.6" },
+    { name = "rekuest", marker = "extra == 'rekuest'", specifier = ">=19.6" },
     { name = "segno", specifier = ">=1.6" },
     { name = "semver", specifier = ">=3.0.4" },
     { name = "tqdm", marker = "extra == 'tqdm'", specifier = ">=4.66" },
@@ -432,7 +432,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=6" },
     { name = "python-semantic-release", specifier = ">=9.21.1" },
     { name = "qtpy", specifier = ">=2.4.3" },
-    { name = "rekuest", specifier = ">=19" },
+    { name = "rekuest", specifier = ">=19.6" },
     { name = "ruff", specifier = "==0.17.6" },
     { name = "turms", specifier = ">=2.3.0" },
     { name = "unlok", specifier = ">=6" },
@@ -475,7 +475,7 @@ wheels = [
 
 [[package]]
 name = "arkitekt-runtime"
-version = "11.3.0"
+version = "11.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arkitekt-spec" },
@@ -485,9 +485,9 @@ dependencies = [
     { name = "opentelemetry-api" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d0/19/4d39e8fb359fac87aff8d98f3568b7abc948da9671db4253c07d45c8b9e6/arkitekt_runtime-11.3.0.tar.gz", hash = "sha256:a6f84bed44cd398e756ea5e1eedecd3e31de36d6c2fe532ef956017a83cd5098", size = 146393, upload-time = "2026-12-16T11:03:57.591Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bf/d2/59360284712386b6217e971f42b6939fa437634f507b1f15d5edb6408744/arkitekt_runtime-11.4.0.tar.gz", hash = "sha256:6d922200bec78dfb39abfdb4c48e9761bf365beae2acaa4f697018cdd15f942c", size = 154941, upload-time = "2026-12-17T21:18:53.617Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f4/2b/3b067dab85c210e89d97cdf5838caab6c830d54818fdc6a88c28877ef648/arkitekt_runtime-11.3.0-py3-none-any.whl", hash = "sha256:6241ffd8a1b6ba245295671416fbdb20253aa443a588bd4bb96f6b4de0c8a9c7", size = 178372, upload-time = "2026-12-16T11:03:56.466Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/50/673fab763dc4d2eeff726d600225c007a59d83f254e433b718c57459f988/arkitekt_runtime-11.4.0-py3-none-any.whl", hash = "sha256:580465993ea219f8704fba8d2e6d5a6e5692f81bb21d8e5d6feee7855e0aa5d1", size = 187890, upload-time = "2026-12-17T21:18:52.6Z" },
 ]
 
 [package.optional-dependencies]
@@ -497,7 +497,7 @@ qt = [
 
 [[package]]
 name = "arkitekt-spec"
-version = "14.9.0"
+version = "14.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -507,9 +507,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/10/9a/3fd3a12c4402dc8b1113f17fb22a635f43a313ca30a2359a971b2677bf86/arkitekt_spec-14.9.0.tar.gz", hash = "sha256:2f80bbcd7c8303811ab393178f6e878b3110395bcdb9a004346106d9a7cefca4", size = 434580, upload-time = "2026-12-16T13:21:10.172Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5d/31/1024562aa5cc9d753a4e82d7d40c3c98dd34a3190e13d331e2da7e468f2e/arkitekt_spec-14.10.0.tar.gz", hash = "sha256:2874cfb43f10a8d7cff456181447d5ac91bf01390b6aa57ebe7f9370e7c24692", size = 440534, upload-time = "2026-12-17T21:16:23.295Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/dd/5d/8812177923762d165e042d033d361f4a3b82bad20aa42549e8b176171cf7/arkitekt_spec-14.9.0-py3-none-any.whl", hash = "sha256:3e15a8760539aa1807e9fab971b5b7c542333245dd3df250b3bcc2b9b26ca6a7", size = 496586, upload-time = "2026-12-16T13:21:09.163Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/29/2bb8aaed83dde3e2a6d506efb21d59af5cb38420a5ce3f198fd24d32e034/arkitekt_spec-14.10.0-py3-none-any.whl", hash = "sha256:c3550c3ddc7f410b676d9615fbb472f878892cd165da5b54a0fc46a5e69ffde9", size = 503396, upload-time = "2026-12-17T21:16:22.041Z" },
 ]
 
 [[package]]
@@ -2867,7 +2867,7 @@ wheels = [
 
 [[package]]
 name = "rekuest"
-version = "19.0.0"
+version = "19.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arkitekt-runtime" },
@@ -2879,9 +2879,9 @@ dependencies = [
     { name = "rath" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/35/36/8c1db10fe365b40b7a7a1eecccdc85d1d3d926d3ba5da5b6c9f99413fc31/rekuest-19.0.0.tar.gz", hash = "sha256:191968f88bf241f9edb7d94c34e3346c2f5cc3de6e54448ce4884520c5b38325", size = 227702, upload-time = "2026-11-25T13:12:04.295Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a8/c1/cdfa39c9abfb27ee597380934151314eb1621d74d0cb60baa574e8b31142/rekuest-19.6.0.tar.gz", hash = "sha256:47f386f8b0d709d21ccbab5620a37f03abab104193be30b2f92f6ff3c5f569f9", size = 248649, upload-time = "2026-12-17T22:08:08.986Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/51/6f/cd536cfb8685972080456daf28c5e9fea9fd6cd5029f6549bbf8fed5e4c1/rekuest-19.0.0-py3-none-any.whl", hash = "sha256:1ef35ac60064e68922dcddf12552b8851c1f9436a0088c8ff7dc5b5af204b232", size = 242427, upload-time = "2026-11-25T13:12:03.099Z" },
+    { url = "https://files.pythonhosted.org/packages/48/fb/c54ccc3ec1ab74e54f5b2f96c6c412a4f6ada5e4170ba2790419718af0c0/rekuest-19.6.0-py3-none-any.whl", hash = "sha256:687b58d68ab1d47e99504aa77bea363bbdce65aa778d09a8d391b971b977865f", size = 263389, upload-time = "2026-12-17T22:08:07.845Z" },
 ]
 
 [[package]]
