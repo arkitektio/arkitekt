@@ -1392,6 +1392,7 @@ class App(Bundle, Generic[Ctx]):
         fit: Within | Seat | None = None,
         anchor: str | None = None,
         reachable_when: Sequence[StateRequirement] = (),
+        locks: Sequence[str] = (),
     ) -> None:
         """Declare a slot of the agent: one place on it to put one thing::
 
@@ -1402,7 +1403,7 @@ class App(Bundle, Generic[Ctx]):
         moves names an ``<Anchor>`` of its default scene blok, and is drawn there::
 
             app.slot("grip", anchor="gripper")  # holds things, no route ends there
-            app.slot("stage", anchor="stage", pose=Pose(y="20 cm"), reachable_when=[AT_LOAD])
+            app.slot("stage", anchor="stage", pose=Pose(y="20 cm"), reachable_when=[AT_LOAD], locks=["motion"])
 
         Args:
             name: Its name on the agent.
@@ -1411,6 +1412,8 @@ class App(Bundle, Generic[Ctx]):
             anchor: The anchor it is drawn at.
             reachable_when: What the agent's own state must hold when a thing is carried to or
                 from its pose: until then the move waits.
+            locks: The agent's locks whoever reaches into it has meanwhile: the stage stays
+                where it is until the arm is out again.
             fit: ``Within(...)`` whatever fits in the box, ``Seat(..., "0.5 mm")`` what
                 seats in it. None: anything.
         """
@@ -1421,6 +1424,7 @@ class App(Bundle, Generic[Ctx]):
             fit=fit,
             anchor=anchor,
             reachable_when=reachable_when,
+            locks=locks,
         )
 
     def footprint(self, extent: Extent) -> None:

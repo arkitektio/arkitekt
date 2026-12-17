@@ -330,15 +330,23 @@ def test_a_slot_that_moves_is_drawn_at_an_anchor() -> None:
         value="load",
     )
 
-    def microscope(scene: str) -> App:
+    def microscope(scene: str, lock: str = "motion") -> App:
         app = App("scope", "0.1.0")
 
         @app.state
         class Stage:
             position: str = "load"
 
+        @app.action(locks=["motion"])
+        def move() -> None:
+            """Move."""
+
         app.slot(
-            "stage", anchor="stage", pose=Pose(y="20 cm"), reachable_when=[at_load]
+            "stage",
+            anchor="stage",
+            pose=Pose(y="20 cm"),
+            reachable_when=[at_load],
+            locks=[lock],
         )
         app.slot("tray", anchor="tray")
         app.blok(
@@ -354,6 +362,7 @@ def test_a_slot_that_moves_is_drawn_at_an_anchor() -> None:
     )
     assert tray.affine_matrix is None and tray.reachable_when is None
     assert stage.anchor == "stage" and stage.affine_matrix is not None
+    assert stage.locks == ("motion",) and tray.locks is None
     (requirement,) = stage.reachable_when or ()
     assert (requirement.state, requirement.path, requirement.value) == (
         "Stage",
@@ -363,5 +372,7 @@ def test_a_slot_that_moves_is_drawn_at_an_anchor() -> None:
 
     with pytest.raises(AppDeclarationError, match='Anchor name="tray"'):
         microscope('<Anchor name="stage" />').declaration()
+    with pytest.raises(AppDeclarationError, match="the lock 'door'"):
+        microscope('<Anchor name="stage" /><Anchor name="tray" />', "door").declaration()
     with pytest.raises(ValueError, match="when it is at its pose"):
         App("scope", "0.1.0").registry.slot("stage", anchor="stage", pose=Pose())
