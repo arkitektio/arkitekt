@@ -357,13 +357,15 @@ def test_a_slot_that_moves_is_drawn_at_an_anchor() -> None:
         return app
 
     app = microscope('<Anchor name="stage" /><Anchor name="tray" />')
-    stage, tray = (
-        app.declaration() and app.registry.to_registered_agent_input().slots or ()
-    )
+    app.declaration()
+    slots = app.registry.to_registered_agent_input().slots
+    assert slots is not None
+    stage, tray = slots
     assert tray.affine_matrix is None and tray.reachable_when is None
     assert stage.anchor == "stage" and stage.affine_matrix is not None
     assert stage.locks == ("motion",) and tray.locks is None
-    (requirement,) = stage.reachable_when or ()
+    assert stage.reachable_when is not None
+    (requirement,) = stage.reachable_when
     assert (requirement.state, requirement.path, requirement.value) == (
         "Stage",
         "/position",
@@ -373,6 +375,8 @@ def test_a_slot_that_moves_is_drawn_at_an_anchor() -> None:
     with pytest.raises(AppDeclarationError, match='Anchor name="tray"'):
         microscope('<Anchor name="stage" />').declaration()
     with pytest.raises(AppDeclarationError, match="the lock 'door'"):
-        microscope('<Anchor name="stage" /><Anchor name="tray" />', "door").declaration()
+        microscope(
+            '<Anchor name="stage" /><Anchor name="tray" />', "door"
+        ).declaration()
     with pytest.raises(ValueError, match="when it is at its pose"):
         App("scope", "0.1.0").registry.slot("stage", anchor="stage", pose=Pose())

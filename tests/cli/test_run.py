@@ -556,7 +556,7 @@ def _login_failures() -> Failures:
     ]
 
 
-def _wrapped_bad_gateway() -> BaseException:
+def _wrapped_bad_gateway() -> Exception:
     """A 502 at discovery, as it reaches the CLI: fakts wraps it in a plain grant error."""
     from fakts.grants.remote import errors
 
@@ -574,12 +574,13 @@ def _wrapped_bad_gateway() -> BaseException:
         return wrapped
 
 
-def _refused_mandate_key() -> BaseException:
+def _refused_mandate_key() -> Exception:
     """What fakts raises when the server refuses a mandate key, raised where fakts raises it."""
     import asyncio
 
     from fakts import oauth2
     from fakts.grants.remote.authorizers import MandateKeyAuthorizer
+    from pydantic import SecretStr
 
     async def refuse(*args: Any, **kwargs: Any) -> Never:
         raise oauth2.OAuth2ErrorResponse(
@@ -588,7 +589,7 @@ def _refused_mandate_key() -> BaseException:
         )
 
     authorizer = MandateKeyAuthorizer(
-        manifest=Manifest(identifier="engine", version="1.0.0"), key="k"
+        manifest=Manifest(identifier="engine", version="1.0.0"), key=SecretStr("k")
     )
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(oauth2, "apost_form", refuse)
