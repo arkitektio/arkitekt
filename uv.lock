@@ -1664,7 +1664,7 @@ wheels = [
 
 [[package]]
 name = "mikro"
-version = "16.1.0"
+version = "16.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arkitekt-spec" },
@@ -1679,9 +1679,9 @@ dependencies = [
     { name = "websockets" },
     { name = "zarr" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/54/12/e5456f93972c3466a4a41a0d4083434442b624f0cc6bc6dca560f686ffcc/mikro-16.1.0.tar.gz", hash = "sha256:ac6240120ba71190f35be1e2a50040118028d846d2a2a42bdb2a8016d6e5ee91", size = 784107, upload-time = "2026-12-16T21:48:31.527Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8c/4f/6ae1a5099c8c0f619abea3a093f61cf0d09088068524cf549979471369ae/mikro-16.2.1.tar.gz", hash = "sha256:0bdf3761fb777623e19e7aa90022ec383472064f52ee45a7dbf6ce4167d3ffa7", size = 787625, upload-time = "2026-12-18T16:14:48.963Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8c/76/e829c33c1cd6d374985f6d19add9af1021e89e57ae8fef5eb977880e3248/mikro-16.1.0-py3-none-any.whl", hash = "sha256:dbd72826e0e7b342bd12acb8afb90ca4dd5c603e7f017061fa861432468ddaad", size = 806915, upload-time = "2026-12-16T21:48:29.744Z" },
+    { url = "https://files.pythonhosted.org/packages/59/6e/9a4c54786f502355da730c62b7ce91990107ac426882b0e6fddce3a99bfc/mikro-16.2.1-py3-none-any.whl", hash = "sha256:8aea9f676ecec19bc3d4f6e7c72221435aa1bb83776470b71d9e5b054aec36f3", size = 810411, upload-time = "2026-12-18T16:14:47.79Z" },
 ]
 
 [[package]]
