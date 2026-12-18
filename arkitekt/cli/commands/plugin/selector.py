@@ -137,7 +137,20 @@ def add_selector(
     config_file = os.path.join(flavour_folder, "config.yaml")
 
     if not os.path.exists(config_file):
-        cli_error(f"Flavour {flavour} does not exist")
+        flavours_folder = os.path.dirname(flavour_folder)
+        known = (
+            sorted(os.listdir(flavours_folder))
+            if os.path.isdir(flavours_folder)
+            else []
+        )
+        cli_error(
+            f"There is no flavour '{flavour}' (no {config_file}). "
+            + (
+                f"The flavours are: {', '.join(known)}."
+                if known
+                else "There are no flavours yet."
+            )
+        )
 
     if kind is None:
         require_tty(

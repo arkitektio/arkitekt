@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -195,18 +196,23 @@ def inspect_docker_container(build_id: str) -> tuple[int, int]:
             container_info = json.loads(result.stdout)
         except json.decoder.JSONDecodeError as e:
             raise InspectionError(
-                f"Could not decode JSON output of docker inspect. {result.stdout}"
+                f"`docker inspect {build_id}` printed something other than JSON: "
+                f"{result.stdout[:300]}"
             ) from e
         try:
             size = container_info[0]["Size"]
             size_root_fs = container_info[0]["Size"]
         except (IndexError, KeyError) as e:
             raise InspectionError(
-                "Size information not found in container details"
+                f"`docker inspect {build_id}` reports no size for it: is {build_id} an image "
+                "this docker has?"
             ) from e
         return size, size_root_fs
     except subprocess.CalledProcessError as e:
-        raise InspectionError(f"An error occurred: {e.stdout}{e.stderr}") from e
+        raise InspectionError(
+            f"`docker inspect {build_id}` failed (exit {e.returncode}): "
+            f"{(e.stderr or e.stdout or '').strip()[:300] or 'it printed nothing'}"
+        ) from e
 
 
 def inspect_all(
@@ -248,7 +254,7 @@ def inspect_all(
         # ``communicate`` reads to EOF but is bounded by ``timeout`` -- a wedged
         # container is killed and reported rather than hanging the build forever.
         try:
-            stdout, _stderr = process.communicate(timeout=INSPECTION_TIMEOUT_SECONDS)
+            stdout, stderr = process.communicate(timeout=INSPECTION_TIMEOUT_SECONDS)
         except subprocess.TimeoutExpired as e:
             process.kill()
             process.communicate()
@@ -262,18 +268,30 @@ def inspect_all(
         if stdout:
             sys.stdout.buffer.write(stdout)
             sys.stdout.flush()
+        if stderr and process.returncode != 0:
+            # The traceback of a failed inspection is here, not on stdout.
+            sys.stderr.buffer.write(stderr)
+            sys.stderr.flush()
         result = stdout.decode("utf-8")
 
         if process.returncode != 0:
-            if "ModuleNotFoundError" in result:
+            output = result + stderr.decode("utf-8", errors="replace")
+            if missing := re.search(r"No module named '([^']+)'", output):
                 cli_error(
-                    "Missing a module in the container. Make sure all dependencies are installed."
+                    f"The image cannot import '{missing.group(1)}', which the app needs: "
+                    "add it to the dependencies the flavour's Dockerfile installs."
                 )
-            cli_error("Running `arkitekt inspect all` inside the container failed.")
+            cli_error(
+                f"`arkitekt inspect all {target}` failed inside {build_id} "
+                f"(exit {process.returncode}): its output is above."
+            )
 
         runtime = machine_readable(result, "AGENT")
         if runtime is None:
-            raise InspectionError(f"The container reported no inspection. {result}")
+            raise InspectionError(
+                f"`arkitekt inspect all {target}` in {build_id} printed no AGENT block: "
+                "is the image's arkitekt this one's? Its output is above."
+            )
         manifest = machine_readable(result, "MANIFEST")
         if manifest is None:
             raise InspectionError(
@@ -286,10 +304,12 @@ def inspect_all(
         combined = e.stdout + e.stderr
         if "No such command" in combined:
             raise InspectionError(
-                "Command `arkitekt inspect implementations` not found in container. "
-                "Did you forget to install arkitekt?"
+                f"{build_id} has no `arkitekt inspect` command: the image has to install "
+                "arkitekt (with the CLI) for its app to be inspected."
             ) from e
-        raise InspectionError(f"An error occurred: {combined}") from e
+        raise InspectionError(
+            f"`arkitekt inspect all {target}` failed in {build_id}: {combined.strip()[:300]}"
+        ) from e
 
 
 def machine_readable(output: str, kind: str) -> dict[str, Any] | None:
@@ -301,7 +321,10 @@ def machine_readable(output: str, kind: str) -> dict[str, Any] | None:
     try:
         return json.loads(payload)
     except json.decoder.JSONDecodeError as e:
-        raise InspectionError(f"Could not decode the {kind} JSON. {output}") from e
+        raise InspectionError(
+            f"The {kind} block of the image's inspection is not JSON ({e}): "
+            f"{payload.strip()[:300]}"
+        ) from e
 
 
 def inspect_build(

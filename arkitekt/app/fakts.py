@@ -368,7 +368,9 @@ def resolve_url(url: str | Source | None = DISCOVER) -> str:
         parse=str,
     )
     if not found:
-        raise ValueError(f"No fakts server: nothing at {url!r} (--url, $FAKTS_URL).")
+        raise ValueError(
+            f"No server to connect to: {url!r} gave no address. Pass --url, or set $FAKTS_URL."
+        )
     return found.strip().rstrip("/")
 
 

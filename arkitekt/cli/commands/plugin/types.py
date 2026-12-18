@@ -132,8 +132,9 @@ class Flavour(BaseModel):
         dockerfile_path = os.path.join(flavour_folder, self.dockerfile)
 
         if not os.path.exists(dockerfile_path):
-            raise Exception(
-                f"Could not find Dockerfile {self.dockerfile} in flavour {flavour_folder}"
+            raise FileNotFoundError(
+                f"its config.yaml names the Dockerfile '{self.dockerfile}', but there is no "
+                f"{dockerfile_path}. Correct `dockerfile:` there, or add the file."
             )
 
 

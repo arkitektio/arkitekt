@@ -191,7 +191,9 @@ class Repository:
         blob = self._checked("GET", f"blobs/{digest}", expect=(200,)).body
         if digest_of(blob) != digest:
             raise RegistryError(
-                f"{self.name} returned other bytes than {digest} names."
+                f"{self.name} sent a release for {tag} whose bytes do not hash to {digest}, "
+                "the digest it names: the registry or something between is serving a "
+                "corrupted or substituted blob."
             )
         return load_descriptor(blob)
 

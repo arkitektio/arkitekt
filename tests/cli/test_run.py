@@ -534,7 +534,12 @@ def _login_failures() -> Failures:
             "The login was not approved in time",
             None,
         ),
-        (errors.DiscoveryError("nowhere"), "Could not reach the server", "--url"),
+        (errors.DiscoveryError("nowhere"), "nowhere", "--url"),
+        (
+            _wrapped_bad_gateway(),
+            "answered with status code 502",
+            "a service behind it is down",
+        ),
         (
             NeedsReauthenticationError("idle"),
             "The session is no longer valid",
@@ -549,6 +554,24 @@ def _login_failures() -> Failures:
             "the key needs a new approval",
         ),
     ]
+
+
+def _wrapped_bad_gateway() -> BaseException:
+    """A 502 at discovery, as it reaches the CLI: fakts wraps it in a plain grant error."""
+    from fakts.grants.remote import errors
+
+    try:
+        try:
+            raise errors.DiscoveryError(
+                "The well-known endpoint https://lab/.well-known/fakts answered with "
+                "status code 502 (expected 200)."
+            )
+        except errors.DiscoveryError as e:
+            raise errors.RemoteGrantError(
+                f"Could not discover the Fakts endpoint using WellKnownDiscovery: {e}"
+            ) from e
+    except errors.RemoteGrantError as wrapped:
+        return wrapped
 
 
 def _refused_mandate_key() -> BaseException:

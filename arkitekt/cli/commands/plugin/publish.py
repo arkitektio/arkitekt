@@ -100,7 +100,13 @@ def publish(
     builds = get_builds(selected_run=build, base_dir=work_dir)
 
     if len(builds) == 0:
-        cli_error("Could not find any builds")
+        cli_error(
+            f"builds.yaml has no build run {build!r}: pass a build_run it lists to "
+            f"--build, or build first: `{command_hint('plugin build', work_dir)}`"
+            if build
+            else "builds.yaml has no build from its latest build run. Build first: "
+            f"`{command_hint('plugin build', work_dir)}`"
+        )
 
     docker_info = subprocess.check_output(["docker", "info"]).decode("utf-8")
     username = search_username_in_docker_info(docker_info)
@@ -144,11 +150,17 @@ def publish(
         else:
             docker_run = subprocess.run(["docker", "tag", build_model.build_id, tag])
             if docker_run.returncode != 0:
-                cli_error("Could not retag docker container")
+                cli_error(
+                    f"Could not tag the build's image {build_model.build_id} as {tag} "
+                    "(`docker tag` failed, see above): is the image still in this docker?"
+                )
 
             docker_run = subprocess.run(["docker", "push", tag])
             if docker_run.returncode != 0:
-                cli_error("Could not push docker container")
+                cli_error(
+                    f"Could not push {tag} (`docker push` failed, see above). If the "
+                    "registry refused it, log in to it with an account that may push there."
+                )
 
         generate_deployment(
             deployment_run,

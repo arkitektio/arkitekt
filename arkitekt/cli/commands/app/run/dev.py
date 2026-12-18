@@ -277,7 +277,11 @@ def callback(
                 raise has_exception
             except Exception:
                 console.print_exception()
-                fail(console, "Error running App")
+                fail(
+                    console,
+                    "The app crashed",
+                    "the traceback is above; save a fix to restart it",
+                )
 
 
 def _start(

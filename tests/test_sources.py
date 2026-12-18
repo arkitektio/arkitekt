@@ -136,7 +136,7 @@ def test_url(clean: pytest.MonkeyPatch) -> None:
     # A run cannot connect to no server: None is read as "discover".
     assert resolve_url(None) == "http://lab"
     clean.delenv("FAKTS_URL")
-    with pytest.raises(ValueError, match="No fakts server"):
+    with pytest.raises(ValueError, match="No server to connect to"):
         resolve_url("env")
 
 

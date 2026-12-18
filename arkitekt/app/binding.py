@@ -50,8 +50,10 @@ async def _fill(
             kwargs[injection.name] = client
         elif fakts is None:
             raise LookupError(
-                f"'{owner}' needs the run's fakts for '{injection.name}', but this run "
-                "built none."
+                f"'{owner}' needs the address of a service for '{injection.name}', but "
+                "this run did not log in: nothing else it builds needed a login (its "
+                "clients were handed in, or it runs offline). Run it logged in, or hand "
+                f"'{owner}' what it needs."
             )
         elif injection.kind == "alias":
             require = injection.require
