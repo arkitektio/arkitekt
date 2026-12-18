@@ -540,7 +540,40 @@ def _login_failures() -> Failures:
             "The session is no longer valid",
             "arkitekt login --reauth",
         ),
+        (
+            _refused_mandate_key(),
+            (
+                "The server refused the mandate key: This mandate does not authorize "
+                "the scope(s) lok_organizations"
+            ),
+            "the key needs a new approval",
+        ),
     ]
+
+
+def _refused_mandate_key() -> BaseException:
+    """What fakts raises when the server refuses a mandate key, raised where fakts raises it."""
+    import asyncio
+
+    from fakts import oauth2
+    from fakts.grants.remote.authorizers import MandateKeyAuthorizer
+
+    async def refuse(*args: Any, **kwargs: Any) -> Never:
+        raise oauth2.OAuth2ErrorResponse(
+            "invalid_grant",
+            "This mandate does not authorize the scope(s) lok_organizations.",
+        )
+
+    authorizer = MandateKeyAuthorizer(
+        manifest=Manifest(identifier="engine", version="1.0.0"), key="k"
+    )
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(oauth2, "apost_form", refuse)
+        try:
+            asyncio.run(authorizer.arenew("http://lok/token"))
+        except Exception as error:
+            return error
+    raise AssertionError("the authorizer did not refuse")
 
 
 @pytest.mark.parametrize("failures", [_agent_failures, _login_failures])

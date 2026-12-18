@@ -43,11 +43,60 @@ _KNOWN: dict[str, tuple[str, Hint]] = {
 }
 
 
+def _server_refusal(error: BaseException) -> str | None:
+    """The reason the server gave for refusing a login, if ``error`` came from one.
+
+    fakts raises its refusal from the server's OAuth error response, which
+    carries the server's own words: what to fix is in them ("This mandate does
+    not authorize the scope(s) …"), and the one line must not hide them.
+    """
+    seen: set[int] = set()
+    cause: BaseException | None = error
+    while cause is not None and id(cause) not in seen:
+        seen.add(id(cause))
+        if type(cause).__name__ == "OAuth2ErrorResponse":
+            description = getattr(cause, "description", None)
+            return description.rstrip(".") if description else None
+        cause = cause.__cause__ or cause.__context__
+    return None
+
+
+def _raised_by_mandate_key(error: BaseException) -> bool:
+    """Whether ``error`` was raised logging in with a mandate key.
+
+    A refused key is not fixed by logging in again: whoever holds the key
+    needs a new one, or the key's mandate approved for what the app asks now.
+    """
+    tb = error.__traceback__
+    while tb is not None:
+        if tb.tb_frame.f_globals.get("__name__", "").endswith(".mandate_key"):
+            return True
+        tb = tb.tb_next
+    return False
+
+
 def explain(
     error: BaseException, work_dir: str | None = None
 ) -> tuple[str, str | None] | None:
     """What to say about ``error``, and the hint to give, if it is a known failure."""
     names = [cls.__name__ for cls in type(error).__mro__]
+    if "NeedsReauthenticationError" in names and _raised_by_mandate_key(error):
+        reason = _server_refusal(error)
+        return (
+            f"The server refused the mandate key: {reason}"
+            if reason
+            else "The server refused the mandate key",
+            (
+                "it was revoked, or the app now asks for more than it was approved for: "
+                "the key needs a new approval"
+            ),
+        )
+    if "NeedsReauthenticationError" in names and (reason := _server_refusal(error)):
+        message, hint = _KNOWN["NeedsReauthenticationError"]
+        return (
+            f"{message}: {reason}",
+            hint(work_dir) if callable(hint) else hint,
+        )
     if "RuntimeNotInstalledError" in names:
         # It already says what to install.
         return (str(error), None)
