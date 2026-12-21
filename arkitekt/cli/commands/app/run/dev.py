@@ -73,6 +73,10 @@ _ENVIRONMENT_DIRS = {".venv", "venv", "site-packages", "node_modules", "__pycach
 SETTLE_MS = 100
 BURST_MS = 1000
 
+#: How often in a row a dev run tries to reconnect before it says that it gave up
+#: (about half a minute). A deployed app never gives up; here someone is watching.
+DEV_RETRIES = 5
+
 
 class Candidate:
     """An app that was loaded and checked, and is ready to run."""
@@ -300,6 +304,7 @@ def _start(
             context=candidate.context,
             tasks=True,
             work_dir=work_dir,
+            max_retries=DEV_RETRIES,
         )
     )
     run.add_done_callback(partial(callback, console, work_dir))

@@ -406,15 +406,25 @@ async def arun_app(
     context: object = None,
     tasks: bool = False,
     work_dir: str | None = None,
+    max_retries: int | None = None,
 ) -> None:
     """Connect ``app`` and provide its offerings until stopped, reporting as it goes.
 
     With ``tasks`` each task the app takes is reported too: what a developer
     watching the terminal wants, and noise in the log of a deployed app.
+
+    ``max_retries`` is how often in a row it tries to reconnect before it gives up;
+    left out, the agent's own policy says (by default it never does).
     """
     async with connected(
         console, app, options, provide=True, tasks=tasks, work_dir=work_dir
     ) as rt:
+        agent = getattr(rt, "agent", None)
+        policy = getattr(agent, "connection_policy", None)
+        if agent is not None and policy is not None and max_retries is not None:
+            agent.connection_policy = policy.model_copy(
+                update={"max_retries": max_retries}
+            )
         await rt.arun(context=context)
 
 
