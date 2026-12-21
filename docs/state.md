@@ -72,6 +72,25 @@ def follow(stage: Stage) -> None:
         koil.sleep(1)
 ```
 
+A reading that is never twice the same (a position that jitters, a temperature)
+would publish every time all the same. Say how far it may drift first:
+
+```python
+@app.state
+class Stage:
+    x_um: Annotated[float, Tolerance(0.05)] = 0.0  # from arkitekt import Tolerance
+```
+
+Only the publishing is held back; the state your app reads is always exact. The
+distance is measured from the value last published, so a slow drift is seen once it
+adds up, and what an action leaves behind is published exactly when it ends.
+
+## A state is a tree
+
+What a state holds is in it once. Storing one part of it somewhere else
+(`stage.selected = stage.points[1]`) stores a copy, and an item taken out of a list
+is yours again: changing it no longer changes the state.
+
 ## What an action returns
 
 What it *made*, never what could be read from state. An acquisition returns the

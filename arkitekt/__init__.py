@@ -89,6 +89,7 @@ from arkitekt_spec.declare.annotations import (
     Key,
     Provides,
     Requires,
+    Tolerance,
     Units,
 )
 from arkitekt_spec.declare.app import AppRegistry
@@ -386,6 +387,7 @@ __all__ = [
     "Provides",
     "DescriptorOperator",
     "Units",
+    "Tolerance",
     "Default",
     "DisconnectPolicy",
     "CancelOnDisconnect",
