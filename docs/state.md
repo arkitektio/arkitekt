@@ -145,6 +145,9 @@ except ObjectGone:
     cells = counter.count_cells(frame)
 ```
 
+With several copies of an app running, a call goes to the copy that holds the object it is
+given. Objects held by different copies cannot go into one call.
+
 So use memory structures for steps you can afford to repeat. What must survive a restart (an
 image of a sample that has moved on or bleached) belongs in mikro first: the workflow then
 resumes from there.
@@ -157,8 +160,11 @@ app.memory_structure(np.ndarray)
 app.memory_structure(Stack, size=lambda stack: stack.pixels.nbytes)
 ```
 
-An action that returns one more than fits fails, and its error names the workflow that
-holds the most. `size` says how many bytes one takes; without it, its `nbytes` is used, and
-an object that has neither is not counted.
+An action whose result does not fit fails with `MemoryFull`, which names the workflow that
+holds the most. The action did run, and its result is thrown away: a workflow can
+`task.collect` what it no longer needs and call it again, if running it twice will do.
+
+`size` says how many bytes one takes; without it, its `nbytes` is used, and an object that
+has neither is not counted.
 
 See `examples/microscope_stage.py` and `examples/embedded_host.py`.
