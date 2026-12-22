@@ -132,6 +132,23 @@ def count_all(microscope: Microscope, counter: Counter, task: Task) -> int:
     return total
 ```
 
+If the app that holds an object is restarted, the object is gone. A workflow that resumes
+then still gets the reference its first run recorded, and the next step that uses it raises
+`ObjectGone`. Retrying that step cannot help. Make the object again, if a second one will do:
+
+```python
+frame = microscope.capture()
+try:
+    cells = counter.count_cells(frame)
+except ObjectGone:
+    frame = microscope.capture()
+    cells = counter.count_cells(frame)
+```
+
+So use memory structures for steps you can afford to repeat. What must survive a restart (an
+image of a sample that has moved on or bleached) belongs in mikro first: the workflow then
+resumes from there.
+
 An app can limit what it holds, in MiB or as a share of its machine's memory:
 
 ```python

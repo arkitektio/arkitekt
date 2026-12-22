@@ -130,6 +130,7 @@ from arkitekt_spec.declare.errors import (
     NonDeterministicWorkflow,
     NotAWorkflowError,
     NotDeclaredError,
+    ObjectGone,
     StateChanged,
     StatePreconditionFailed,
 )
@@ -309,6 +310,7 @@ __all__ = [
     # what a call says the agent's state must hold
     "StateRequirement",
     "StatePreconditionFailed",
+    "ObjectGone",
     "aretry",
     "retry",
     "policy",
