@@ -37,6 +37,7 @@ class QtApp(App[Ctx]):
         public_sources: Public sources the app announces in its manifest.
         clients: ``@client`` classes the app uses although no annotation names them.
         app_context: The class of the app context, as for :class:`~arkitekt.App`.
+        memory_limit: How many MiB its memory structures may take, as for :class:`~arkitekt.App`.
     """
 
     @overload
@@ -52,6 +53,7 @@ class QtApp(App[Ctx]):
         public_sources: list[PublicSource] | None = None,
         clients: Sequence[type] = (),
         app_context: None = None,
+        memory_limit: float | str | None = None,
     ) -> None: ...
 
     @overload
@@ -67,6 +69,7 @@ class QtApp(App[Ctx]):
         public_sources: list[PublicSource] | None = None,
         clients: Sequence[type] = (),
         app_context: type[Ctx],
+        memory_limit: float | str | None = None,
     ) -> None: ...
 
     def __init__(
@@ -83,6 +86,7 @@ class QtApp(App[Ctx]):
         public_sources: list[PublicSource] | None = None,
         clients: Sequence[type] = (),
         app_context: type[Ctx] | None = None,
+        memory_limit: float | str | None = None,
     ) -> None:
         # The file that constructs the QtApp, not this one: it names the app and
         # is where its assets are.
@@ -102,6 +106,7 @@ class QtApp(App[Ctx]):
                 public_sources=public_sources,
                 clients=clients,
                 root=_app_root(constructed_in),
+                memory_limit=memory_limit,
             )
         else:
             super().__init__(
@@ -114,6 +119,7 @@ class QtApp(App[Ctx]):
                 clients=clients,
                 app_context=app_context,
                 root=_app_root(constructed_in),
+                memory_limit=memory_limit,
             )
         # The caller's source is the app's own, not this module's.
         self.namespace = _app_namespace(self.identifier, caller)

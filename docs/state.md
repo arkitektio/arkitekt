@@ -132,4 +132,16 @@ def count_all(microscope: Microscope, counter: Counter, task: Task) -> int:
     return total
 ```
 
+An app can limit what it holds, in MiB or as a share of its machine's memory:
+
+```python
+app = App("microscope", memory_limit="agent.memory_mib * 0.5")
+app.memory_structure(np.ndarray)
+app.memory_structure(Stack, size=lambda stack: stack.pixels.nbytes)
+```
+
+An action that returns one more than fits fails, and its error names the workflow that
+holds the most. `size` says how many bytes one takes; without it, its `nbytes` is used, and
+an object that has neither is not counted.
+
 See `examples/microscope_stage.py` and `examples/embedded_host.py`.

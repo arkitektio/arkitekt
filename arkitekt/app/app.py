@@ -43,6 +43,7 @@ from typing import (
 )
 
 from arkitekt_spec.actions import (
+    ActionArgumentInput,
     AssetKind,
     AssignWidgetInput,
     BlokDemoInput,
@@ -60,6 +61,7 @@ from arkitekt_spec.declare.actors.types import Actifier
 from arkitekt_spec.declare.app import AppRegistry, check_app_context
 from arkitekt_spec.declare.assemble import assemble
 from arkitekt_spec.declare.blok.action import ActionBloks
+from arkitekt_spec.declare.blok.parser import parse_memory_limit
 from arkitekt_spec.declare.bundle import Bundle
 from arkitekt_spec.declare.catalogs import BlokCheckMode, ComponentSpec, OperationSpec
 from arkitekt_spec.declare.coercible_types import OptimisticCoercible
@@ -174,6 +176,9 @@ class App(Bundle, Generic[Ctx]):
             say themselves. Informational.
         movable: The agent moves within its frame and reports where it is: its actions
             and background tasks may take its ``Body``.
+        memory_limit: How many MiB its memory structures may take together, a number or
+            a formula such as ``"agent.memory_mib * 0.5"``. An action returning one more
+            fails, naming the workflow that made most of them. No limit by default.
 
     Raises:
         TypeError: If a client is not a ``@client`` class, or a provider not a provider.
@@ -197,6 +202,7 @@ class App(Bundle, Generic[Ctx]):
         app_context: None = None,
         effects: Effects | None = None,
         movable: bool = False,
+        memory_limit: float | str | None = None,
     ) -> None: ...
 
     @overload
@@ -217,6 +223,7 @@ class App(Bundle, Generic[Ctx]):
         app_context: type[Ctx],
         effects: Effects | None = None,
         movable: bool = False,
+        memory_limit: float | str | None = None,
     ) -> None: ...
 
     def __init__(
@@ -236,6 +243,7 @@ class App(Bundle, Generic[Ctx]):
         app_context: type[Ctx] | None = None,
         effects: Effects | None = None,
         movable: bool = False,
+        memory_limit: float | str | None = None,
     ) -> None:
         super().__init__()
         caller = _caller()
@@ -259,6 +267,9 @@ class App(Bundle, Generic[Ctx]):
         self.default_effects: Effects | None = effects
         # Its agent moves within its frame and reports where its body is (`Body`).
         self.movable: bool = movable
+        self.memory_limit: ActionArgumentInput | None = (
+            parse_memory_limit(memory_limit) if memory_limit is not None else None
+        )
         if provider is not None and not isinstance(provider, Provider):
             raise TypeError(
                 f"{provider!r} is not a provider: pass what a package exports, e.g. "
@@ -316,6 +327,7 @@ class App(Bundle, Generic[Ctx]):
             app_context=self._app_context,
             default_effects=self.default_effects,
             movable=self.movable,
+            memory_limit=self.memory_limit,
             provider=provider,
         )
         self._assembled[id(provider)] = (key, registry)
@@ -1679,7 +1691,11 @@ class App(Bundle, Generic[Ctx]):
         )
 
     def memory_structure(
-        self, cls: type, identifier: str | None = None, description: str | None = None
+        self,
+        cls: type,
+        identifier: str | None = None,
+        description: str | None = None,
+        size: Callable[[Any], int] | None = None,
     ) -> None:
         """Declare a class whose instances stay on the agent: ``app.memory_structure(np.ndarray)``.
 
@@ -1692,10 +1708,12 @@ class App(Bundle, Generic[Ctx]):
                 namespace for a class the app defines (``@myapp/blob``), else in its
                 module (``numpy.ndarray`` -> ``@numpy/ndarray``).
             description: What it is, for the UI.
+            size: How many bytes one takes. Defaults to its ``nbytes``.
         """
         self._record(
             "register_memory_structure",
             cls,
             identifier=identifier,
             description=description,
+            size=size,
         )
