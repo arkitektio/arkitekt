@@ -108,4 +108,31 @@ The last row of choices is worth its own line: what an installation *has* (its
 objectives, its channels, its pumps) is state too, and a parameter annotated
 with `withStateChoices` is a dropdown of it. No enum has to be built for it.
 
+## How long a memory structure lives
+
+An object too big or too fast to upload (a camera frame, a mask) stays in the app's
+memory, and others get a reference to it. It lives as long as something has it:
+
+- **a state that contains it.** A new value in the state lets the one before go.
+- **a task that has it as an argument**, a queued one too, until that task ends.
+- **the workflow it was made in**, until that ends. An action started by hand is its own
+  workflow: what it returned goes when it ends, unless it is in a state.
+
+One that nothing has for about 30 seconds is dropped (`drawer_grace` on the server).
+Using it after that fails, saying that the object is gone. To keep an object, put it in
+a state.
+
+A workflow that makes many lets go of each when it is done with it:
+
+```python
+@app.workflow
+def count_all(microscope: Microscope, counter: Counter, task: Task) -> int:
+    total = 0
+    for _ in range(1000):
+        frame = microscope.capture()
+        total += counter.count_cells(frame)
+        task.collect(frame)
+    return total
+```
+
 See `examples/microscope_stage.py` and `examples/embedded_host.py`.
