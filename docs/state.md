@@ -111,18 +111,15 @@ with `withStateChoices` is a dropdown of it. No enum has to be built for it.
 ## How long a memory structure lives
 
 An object too big or too fast to upload (a camera frame, a mask) stays in the app's
-memory, and others get a reference to it. It lives as long as something has it:
+memory, and others get a reference to it. It lives as long as the workflow it was made
+in, and is dropped when that ends. An action started by hand is its own workflow: what it
+returned goes when it ends. Using it after that fails, saying that the object is gone.
 
-- **a state that contains it.** A new value in the state lets the one before go.
-- **a task that has it as an argument**, a queued one too, until that task ends.
-- **the workflow it was made in**, until that ends. An action started by hand is its own
-  workflow: what it returned goes when it ends, unless it is in a state.
+A state cannot contain one; declaring such a state is refused. An app that has a
+"current frame" keeps it in its context and returns it from an action: the frame then
+belongs to the workflow that asked for it.
 
-One that nothing has for about 30 seconds is dropped (`drawer_grace` on the server).
-Using it after that fails, saying that the object is gone. To keep an object, put it in
-a state.
-
-A workflow that makes many lets go of each when it is done with it:
+A workflow that makes many drops each when it is done with it:
 
 ```python
 @app.workflow
