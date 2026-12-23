@@ -34,12 +34,10 @@ from arkitekt_spec.actions import (
     ComponentNodeInput,
     ComponentPropInput,
     DescriptorOperator,
-    EffectInput,
     Effects,
     Execution,
     OptimisticInput,
     PlaceRequirementInput,
-    PortGroupInput,
     PortKind,
     PortMatchInput,
     ReturnPortInput,
@@ -176,7 +174,7 @@ from arkitekt_spec.declare.things import (
     filled,
     thing,
 )
-from arkitekt_spec.declare.widgets import withEffect, withValidator
+from arkitekt_spec.declare.widgets import withValidator
 from arkitekt_spec.declare.wiring import Require
 from arkitekt_spec.manifest import Setting
 from fakts.grants.remote.authorizers.device_code import DeviceCodeChallenge
@@ -318,8 +316,6 @@ __all__ = [
     "policy",
     "CallPolicy",
     # what @app.action takes
-    "PortGroupInput",
-    "EffectInput",
     "Effects",
     "Execution",
     "ValidatorInput",
@@ -383,7 +379,6 @@ __all__ = [
     "SvgConversionWarning",
     "parse_util_call",
     "withValidator",
-    "withEffect",
     "Description",
     "Key",
     "Fits",

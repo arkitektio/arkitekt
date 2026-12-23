@@ -29,7 +29,6 @@ from arkitekt_spec.declare.widgets import (
     StringWidget,
     StructurePicker,
     withChoices,
-    withEffect,
     withStateChoices,
     withValidator,
 )
@@ -58,7 +57,6 @@ __all__ = [
     "StringWidget",
     "StructurePicker",
     "withChoices",
-    "withEffect",
     "withStateChoices",
     "withValidator",
 ]

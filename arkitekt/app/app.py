@@ -51,7 +51,6 @@ from arkitekt_spec.actions import (
     Effects,
     Execution,
     PlaceRequirementInput,
-    PortGroupInput,
     TestTargetInput,
     ValidatorInput,
 )
@@ -414,7 +413,6 @@ class App(Bundle, Generic[Ctx]):
         stateful: bool = False,
         widgets: dict[str, AssignWidgetInput] | None = None,
         collections: list[str] | None = None,
-        port_groups: list[PortGroupInput] | None = None,
         is_test_for: list[TestTargetInput] | None = None,
         validators: dict[str, list[ValidatorInput]] | None = None,
         optimistics: list[OptimisticCoercible] | None = None,
@@ -448,7 +446,6 @@ class App(Bundle, Generic[Ctx]):
         stateful: bool = False,
         widgets: dict[str, AssignWidgetInput] | None = None,
         collections: list[str] | None = None,
-        port_groups: list[PortGroupInput] | None = None,
         is_test_for: list[TestTargetInput] | None = None,
         validators: dict[str, list[ValidatorInput]] | None = None,
         optimistics: list[OptimisticCoercible] | None = None,
@@ -488,7 +485,6 @@ class App(Bundle, Generic[Ctx]):
                 states).
             widgets: Widgets per argument.
             collections: Collections the action is grouped into.
-            port_groups: Port group assignments.
             is_test_for: Actions this one tests.
             validators: Input validation rules per argument.
             optimistics: Optimistic outputs.
@@ -561,7 +557,6 @@ class App(Bundle, Generic[Ctx]):
                 stateful=stateful,
                 widgets=widgets,
                 collections=collections,
-                port_groups=port_groups,
                 is_test_for=is_test_for,
                 validators=validators,
                 optimistics=optimistics,
@@ -599,7 +594,6 @@ class App(Bundle, Generic[Ctx]):
         stateful: bool = False,
         widgets: dict[str, AssignWidgetInput] | None = None,
         collections: list[str] | None = None,
-        port_groups: list[PortGroupInput] | None = None,
         is_test_for: list[TestTargetInput] | None = None,
         validators: dict[str, list[ValidatorInput]] | None = None,
         optimistics: list[OptimisticCoercible] | None = None,
@@ -639,7 +633,6 @@ class App(Bundle, Generic[Ctx]):
             stateful=stateful,
             widgets=widgets,
             collections=collections,
-            port_groups=port_groups,
             is_test_for=is_test_for,
             validators=validators,
             optimistics=optimistics,
@@ -677,7 +670,6 @@ class App(Bundle, Generic[Ctx]):
         stateful: bool = False,
         widgets: dict[str, AssignWidgetInput] | None = None,
         collections: list[str] | None = None,
-        port_groups: list[PortGroupInput] | None = None,
         is_test_for: list[TestTargetInput] | None = None,
         validators: dict[str, list[ValidatorInput]] | None = None,
         optimistics: list[OptimisticCoercible] | None = None,
@@ -711,7 +703,6 @@ class App(Bundle, Generic[Ctx]):
         stateful: bool = False,
         widgets: dict[str, AssignWidgetInput] | None = None,
         collections: list[str] | None = None,
-        port_groups: list[PortGroupInput] | None = None,
         is_test_for: list[TestTargetInput] | None = None,
         validators: dict[str, list[ValidatorInput]] | None = None,
         optimistics: list[OptimisticCoercible] | None = None,
@@ -760,7 +751,6 @@ class App(Bundle, Generic[Ctx]):
                 states).
             widgets: Widgets per argument.
             collections: Collections the action is grouped into.
-            port_groups: Port group assignments.
             is_test_for: Actions this one tests.
             validators: Input validation rules per argument.
             optimistics: Optimistic outputs.
@@ -833,7 +823,6 @@ class App(Bundle, Generic[Ctx]):
                 stateful=stateful,
                 widgets=widgets,
                 collections=collections,
-                port_groups=port_groups,
                 is_test_for=is_test_for,
                 validators=validators,
                 optimistics=optimistics,
@@ -871,7 +860,6 @@ class App(Bundle, Generic[Ctx]):
         stateful: bool = False,
         widgets: dict[str, AssignWidgetInput] | None = None,
         collections: list[str] | None = None,
-        port_groups: list[PortGroupInput] | None = None,
         is_test_for: list[TestTargetInput] | None = None,
         validators: dict[str, list[ValidatorInput]] | None = None,
         optimistics: list[OptimisticCoercible] | None = None,
@@ -911,7 +899,6 @@ class App(Bundle, Generic[Ctx]):
             stateful=stateful,
             widgets=widgets,
             collections=collections,
-            port_groups=port_groups,
             is_test_for=is_test_for,
             validators=validators,
             optimistics=optimistics,

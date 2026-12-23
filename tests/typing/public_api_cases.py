@@ -17,7 +17,6 @@ from arkitekt import (
     Description,
     LogLevel,
     NoCallerError,
-    PortGroupInput,
     Task,
     WrappedFunction,
     model_field,
@@ -59,7 +58,6 @@ wrapped: WrappedFunction[..., int] = add
 
 @app.action(
     policy=CancelOnDisconnect(grace=5.0),
-    port_groups=[PortGroupInput(key="g", ports=("n",))],
 )
 def stream(n: int, task: Task) -> Generator[int, None, None]:
     """Streams."""
