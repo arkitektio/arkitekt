@@ -37,7 +37,6 @@ from arkitekt_spec.actions import (
     Effects,
     Execution,
     OptimisticInput,
-    PlaceRequirementInput,
     PortKind,
     PortMatchInput,
     ReturnPortInput,
@@ -171,7 +170,6 @@ from arkitekt_spec.declare.things import (
     Thing,
     Vendor,
     declare_thing,
-    filled,
     thing,
 )
 from arkitekt_spec.declare.widgets import withValidator
@@ -258,7 +256,6 @@ __all__ = [
     "Thing",
     "thing",
     "declare_thing",
-    "filled",
     "At",
     "Body",
     "Extent",
@@ -322,7 +319,6 @@ __all__ = [
     "UtilCallInput",
     "TestTargetInput",
     "OptimisticInput",
-    "PlaceRequirementInput",
     "RouteStateRequirementInput",
     "TeachingInput",
     "ToOptimisticProtocol",

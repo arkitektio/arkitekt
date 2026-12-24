@@ -50,7 +50,6 @@ from arkitekt_spec.actions import (
     ComponentNodeInput,
     Effects,
     Execution,
-    PlaceRequirementInput,
     TestTargetInput,
     ValidatorInput,
 )
@@ -431,7 +430,6 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
-        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> Callable[[Callable[P, R]], WrappedFunction[P, R]]: ...
 
     def action(
@@ -464,7 +462,6 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
-        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> WrappedFunction[P, R] | Callable[[Callable[P, R]], WrappedFunction[P, R]]:
         """Offer a function as an action: ``@app.action`` or ``@app.action(name=...)``.
 
@@ -533,10 +530,6 @@ class App(Bundle, Generic[Ctx]):
             estimated_runtime_ui: A richer formula for the form only, shown instead of
                 ``estimated_runtime``, which it requires: any pure function, and the
                 form's values too. The two can disagree.
-            place_requires: Slots that must be filled before it runs
-                (``[filled("self.tips", "tips")]``); unmet holds the task. A plain action
-                names its own slots (``self.<slot>``); a workflow also its dependencies'
-                and its slot params'.
 
         Returns:
             The function, still callable as itself -- pass it its clients and a
@@ -575,7 +568,6 @@ class App(Bundle, Generic[Ctx]):
                 dynamic_informs=dynamic_informs,
                 estimated_runtime=estimated_runtime,
                 estimated_runtime_ui=estimated_runtime_ui,
-                place_requires=place_requires,
             )
 
         if function is not None:
@@ -612,7 +604,6 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
-        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> WrappedFunction[P, R]:
         """Offer a function as an action, as a plain call: ``app.register_action(function, name=...)``.
 
@@ -651,7 +642,6 @@ class App(Bundle, Generic[Ctx]):
             dynamic_informs=dynamic_informs,
             estimated_runtime=estimated_runtime,
             estimated_runtime_ui=estimated_runtime_ui,
-            place_requires=place_requires,
         )
         return self._offer("register_action", function, options)
 
@@ -688,7 +678,6 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
-        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> Callable[[Callable[P, R]], WrappedFunction[P, R]]: ...
 
     def workflow(
@@ -721,7 +710,6 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
-        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> WrappedFunction[P, R] | Callable[[Callable[P, R]], WrappedFunction[P, R]]:
         """Offer a workflow: an action that may call other actions. ``@app.workflow``.
 
@@ -799,10 +787,6 @@ class App(Bundle, Generic[Ctx]):
             estimated_runtime_ui: A richer formula for the form only, shown instead of
                 ``estimated_runtime``, which it requires: any pure function, and the
                 form's values too. The two can disagree.
-            place_requires: Slots that must be filled before it runs
-                (``[filled("self.tips", "tips")]``); unmet holds the task. A plain action
-                names its own slots (``self.<slot>``); a workflow also its dependencies'
-                and its slot params'.
 
         Returns:
             The function, still callable as itself -- pass it its clients and a
@@ -841,7 +825,6 @@ class App(Bundle, Generic[Ctx]):
                 dynamic_informs=dynamic_informs,
                 estimated_runtime=estimated_runtime,
                 estimated_runtime_ui=estimated_runtime_ui,
-                place_requires=place_requires,
             )
 
         if function is not None:
@@ -878,7 +861,6 @@ class App(Bundle, Generic[Ctx]):
         dynamic_informs: bool = False,
         estimated_runtime: str | None = None,
         estimated_runtime_ui: str | None = None,
-        place_requires: list[PlaceRequirementInput] | None = None,
     ) -> WrappedFunction[P, R]:
         """Offer a function as a workflow, as a plain call: ``app.register_workflow(function, name=...)``.
 
@@ -918,7 +900,6 @@ class App(Bundle, Generic[Ctx]):
             dynamic_informs=dynamic_informs,
             estimated_runtime=estimated_runtime,
             estimated_runtime_ui=estimated_runtime_ui,
-            place_requires=place_requires,
         )
         return self._offer("register_action", function, options)
 
@@ -1527,7 +1508,8 @@ class App(Bundle, Generic[Ctx]):
         Args:
             app: The remote app the protocol is directed at, if any.
             auto_resolvable: Whether any matching agent may be assigned
-                automatically.
+                automatically. Not one with slots, or that a route names: that is
+                one agent, picked by a person.
             min: Minimum viable number of matching agents.
             max: Maximum viable number of matching agents.
             version: The protocol's version.
