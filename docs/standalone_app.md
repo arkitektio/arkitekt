@@ -38,6 +38,18 @@ with connect(Mikro) as mikro:
     dataset = mikro.get_array_dataset("some-id")
 ```
 
+To call an action another app offers, connect a `RekuestCaller`:
+
+```python
+from rekuest.client.client import RekuestCaller
+
+with connect(RekuestCaller) as rekuest:
+    result = rekuest.call("<action-id>", x=21)
+```
+
+[Calling actions](https://github.com/arkitektio/rekuest/blob/main/docs/calling.md) has the
+rest: finding the action, choosing its agent, and what each call option does.
+
 ## Configuration
 
 Both take the same keyword arguments:

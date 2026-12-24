@@ -210,6 +210,23 @@ it again would do (`Effects.NONE` … `Effects.IRREVERSIBLE`), as information fo
 a workflow, `task.retry`, `task.hold` and `task.guard` cover the usual answers to a lost step:
 [examples/recovery](examples/recovery/README.md) walks through them.
 
+## Calling actions
+
+A script or notebook calls what running apps offer with a `RekuestCaller`:
+
+```python
+from arkitekt import connect
+from rekuest.client.client import RekuestCaller
+
+with connect(RekuestCaller) as rekuest:
+    found = rekuest.search_actions(search="Double")
+    print(rekuest.call(found[0].value, x=21))
+```
+
+rekuest's [Calling actions](https://github.com/arkitektio/rekuest/blob/main/docs/calling.md) guide
+covers arguments, results, streaming, errors and every call option. To try one from the shell:
+`arkitekt call remote double -a x=21`.
+
 ## Calling services
 
 Scripts and notebooks that only *call* the platform don't declare actions. `connect` hands back
