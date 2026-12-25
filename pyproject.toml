@@ -43,7 +43,7 @@ dependencies = [
 rekuest = [
     # The rekuest that speaks to the server and takt pair, on the runtime whose
     # agent reports its connection (the CLI says when it is registered).
-    "rekuest>=19.7",
+    "rekuest>=19.8",
     "arkitekt-runtime>=11.6",
 ]
 alpaka = [
@@ -121,7 +121,7 @@ dev = [
     "konstruktor>=0.44",
     "qtpy>=2.4.3",
     "numpy>=2",
-    "rekuest>=19.7",
+    "rekuest>=19.8",
     "kabinet>=10",
     "alpaka>=4",
     "kraph>=8",
