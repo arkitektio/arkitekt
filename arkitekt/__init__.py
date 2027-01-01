@@ -134,6 +134,7 @@ from arkitekt_spec.declare.errors import (
 )
 from arkitekt_spec.declare.geometry import Extent, Pose, Seat, Shell, Within
 from arkitekt_spec.declare.interactions import AskMethod, InformMethod, ask, inform
+from arkitekt_spec.declare.live import Live
 from arkitekt_spec.declare.locks import Lock, locked
 from arkitekt_spec.declare.provider import Provider, provider
 from arkitekt_spec.declare.register import WrappedFunction
@@ -289,6 +290,7 @@ __all__ = [
     "inform",
     "AskMethod",
     "InformMethod",
+    "Live",
     "DismissedError",
     "NotDeclaredError",
     "HookInput",
